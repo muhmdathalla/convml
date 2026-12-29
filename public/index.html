@@ -14,6 +14,8 @@
   <script src="/icons.js"></script>
   <link rel="stylesheet" href="/workspace.css" />
   <script src="/workspace.js" defer></script>
+  <link rel="stylesheet" href="/flow.css">
+  <script type="module" src="/flow.js"></script>
 </head>
 <body class="antialiased selection:bg-white selection:text-black">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -27,6 +29,7 @@
         <button type="button" data-nav="extractor" aria-current="page" class="nav-tab bg-white text-black font-semibold"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i><span>Extractor</span></button>
         <button type="button" data-nav="doksli" class="nav-tab text-zinc-400"><i data-lucide="sticker" aria-hidden="true"></i><span>Doksli</span></button>
         <button type="button" data-nav="ml" class="nav-tab text-zinc-400"><i data-lucide="scan-line" aria-hidden="true"></i><span>ML Analyst</span></button>
+        <button type="button" data-nav="flow" class="nav-tab text-zinc-400"><span>Flow</span></button>
       </nav>
       <div class="header-tools">
         <div class="theme-control"><select id="theme" aria-label="Color theme"><option value="auto">Auto</option><option value="morning">Morning</option><option value="light">Light</option><option value="sunset">Sunset</option><option value="dim">Dim</option><option value="dark">Dark</option></select></div>
@@ -490,6 +493,71 @@
       </div>
     </section>
 
+    <section id="flowView" class="hidden view" aria-labelledby="flowTitle">
+      <div class="flow-intro">
+        <span class="hero-kicker">Universal / Flow</span>
+        <h1 id="flowTitle">What do you need<span> done?</span></h1>
+        <form id="command"><input id="ask" aria-label="Command" placeholder="Gabung PDF jadi 2 MB…" maxlength="400" required><button class="solid">Run →</button></form>
+        <div class="flow-row" id="examples">
+          <button>PDF ke Word</button><button>Word ke PDF</button><button>Kirim ke HP</button><button>Foto ke PDF A4</button>
+        </div>
+        <p id="reply" role="status"></p>
+        <button hidden id="askAI">Ask AI · send command text only</button>
+      </div>
+      <div class="flow-tabs">
+        <button id="deadlineTab" aria-pressed="true">Deadline mode</button>
+        <button id="transferTab" aria-pressed="false">AirDrop Web</button>
+      </div>
+      <div id="deadline" class="flow-grid">
+        <div class="flow-card">
+          <h2>Prepare files</h2>
+          <label id="dropzone"><input id="files" type="file" multiple>
+            <strong>＋ Choose files</strong><span>or drop them here</span>
+          </label>
+          <ol id="queue"></ol>
+          <button id="clearQueue" hidden>Clear files</button>
+          <p>Files stay on this device. Select multiple files in the order you want.</p>
+        </div>
+        <div class="flow-card">
+          <h2>Output</h2>
+          <label>Task<select id="task">
+            <option value="word">PDF → Word (.docx)</option>
+            <option value="pdf">Word (.docx) → PDF</option>
+            <option value="merge">Merge PDFs</option>
+            <option value="photos">Photos → A4 PDF</option>
+            <option value="compress">Compress PDF</option>
+            <option value="zip">ZIP files</option>
+            <option value="rename">Rename files</option>
+          </select></label>
+          <label id="layoutBox">Word mode<select id="layout"><option value="fixed">Layout asli · page images</option><option value="edit">Teks editable</option></select></label>
+          <label id="mbBox" hidden>Size limit (MB)<input type="number" id="mb" min="0.1" max="100" step="any" value="2"></label>
+          <label>Output name<input id="outName" placeholder="Assignment" maxlength="80"></label>
+          <p id="hint"></p>
+          <button id="process" class="solid">Prepare file →</button>
+          <progress hidden id="work"></progress><p role="status" id="status"></p>
+          <div id="result"></div>
+        </div>
+      </div>
+      <div id="transfer" hidden class="flow-grid">
+        <div class="flow-card">
+          <h2>Pair devices</h2>
+          <p>Create a private link here. Scan it with your other device or open the link there. Keep both pages open.</p>
+          <button id="pair" class="solid">Create QR code</button>
+          <div id="invite" hidden><div id="qr"></div><input readonly aria-label="Pairing link" id="link"><button id="copyLink">Copy link</button></div>
+          <p id="state" role="status"></p>
+          <button id="disconnect" hidden>Disconnect</button>
+          <p>WebRTC transfer · PeerJS Cloud handles pairing. Some networks block direct connections. Share your link privately.</p>
+        </div>
+        <div class="flow-card">
+          <h2>Send &amp; receive</h2>
+          <label>File · up to 100 MB<input type="file" id="sendFile"></label>
+          <label>Or text<textarea id="sendText" maxlength="20000" placeholder="Paste a note or link"></textarea></label>
+          <button id="send" class="solid" disabled>Send →</button>
+          <p id="delivery" role="status"></p><progress hidden id="meter"></progress>
+          <div id="incoming"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
     <footer class="workspace-footer">
@@ -1135,6 +1203,7 @@
           t.classList.toggle('text-zinc-400', !active);
           if (active) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
+        document.getElementById('flowView').classList.toggle('hidden', target !== 'flow');
         extractorView.classList.toggle('hidden', target !== 'extractor');
         doksliView.classList.toggle('hidden', target !== 'doksli');
         mlAnalystView.classList.toggle('hidden', target !== 'ml');
@@ -1432,6 +1501,28 @@
     let mlScreenshotDataUrl = '';
     let mlScreenshotMime = 'image/jpeg';
 
+    let pendingDraft = '';
+    document.addEventListener('flow-draft', event => {
+      pendingDraft = event.detail;
+      if (mlHeroes.length) applyDraftCommand();
+    });
+    function applyDraftCommand() {
+      if (!pendingDraft) return;
+      const text = pendingDraft.toLowerCase().replace(/[^a-z0-9]+/g,' ');
+      pendingDraft = '';
+      const enemies = mlHeroes.filter(h => (' '+text+' ').includes(' '+h.name.toLowerCase().replace(/[^a-z0-9]+/g,' ')+' '));
+      if (!enemies.length || enemies.length > 5) return;
+      const lane = ['EXP','Gold','Mid','Roam','Jungle'].find(r => text.split(' ').includes(r.toLowerCase()));
+      if (Object.values(mlDraft).some(list => list.length)) {
+        showToast('Reset the draft before starting a new command.');
+        return;
+      }
+      mlDraft.Enemy = enemies.map(h => h.name);
+      document.getElementById('mlTargetRole').value = lane || 'all';
+      refreshDraft();
+      document.getElementById('mlAnalyzeDraftBtn').click();
+    }
+
     async function loadMlKnowledge() {
       mlLoaded = true;
       try {
@@ -1451,6 +1542,7 @@
         renderMlSelectedBar();
         renderMlHeroPool();
 
+        applyDraftCommand();
         const pbGrid = document.getElementById('mlPlaybookGrid');
         pbGrid.innerHTML = (data.playbook || []).map(p => `
           <div class="rounded-lg border border-subtle bg-zinc-900/60 p-3.5 space-y-1.5">

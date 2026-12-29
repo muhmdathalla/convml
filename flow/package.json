@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "dependencies": {
+    "docx-preview": "0.3.6",
+    "jszip": "3.10.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38",
+    "peerjs": "1.5.5",
+    "qrcode-generator": "1.4.4"
+  }
+}

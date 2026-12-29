@@ -25,6 +25,24 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.get('/api/usd-idr', usdIdr);
 app.use(express.json({ limit: '12mb' }));
+// Explicit opt-in. The model can only select a known tool, never run a command.
+app.post('/api/flow-command', async (req,res) => {
+  const text=req.body?.text;
+  if(typeof text!=='string'||!text.trim()||text.length>400) return res.status(400).json({error:'Use 1–400 characters.'});
+  const key=process.env.GEMINI_API_KEY;
+  if(!key) return res.status(503).json({error:'AI is offline. Choose a task or use a command example.'});
+  const tasks=['word','pdf','merge','photos','compress','zip','rename','transfer','ml','doksli','extractor','unknown'];
+  try {
+    const {data}=await axios.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+      systemInstruction:{parts:[{text:'Classify the Indonesian or English request. word=PDF to DOCX, pdf=DOCX to PDF, merge=merge PDFs, photos=images to A4 PDF, compress=shrink PDF, transfer=send to device, ml=MLBB draft, doksli=stickers, extractor=media URL. Unsupported requests: unknown.'}]},
+      contents:[{role:'user',parts:[{text}]}],
+      generationConfig:{responseMimeType:'text/x.enum',responseSchema:{type:'STRING',enum:tasks},temperature:0}
+    },{headers:{'x-goog-api-key':key},timeout:12000});
+    const task=data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if(tasks.includes(task)&&task!=='unknown') return res.json({task});
+    res.status(422).json({error:'No matching tool. Pick a task below.'});
+  } catch {res.status(503).json({error:'AI unavailable. Local commands still work.'})}
+});
 app.use(express.urlencoded({ extended: true, limit: '12mb' }));
 
 // Serve frontend static files

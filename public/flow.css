@@ -1,0 +1,206 @@
+#flowView {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 56px) 0;
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#flowView [hidden] {
+  display: none !important;
+}
+.flow-intro {
+  max-width: 740px;
+  margin: 0 auto 32px;
+  text-align: center;
+}
+.flow-intro h1 {
+  font-size: clamp(32px, 4vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  font-weight: 600;
+  margin: 12px 0 24px;
+}
+.flow-intro h1 span,
+#flowView p,
+#dropzone span {
+  color: var(--muted);
+}
+#flowView h2 {
+  font-weight: 650;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+#flowView p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+#flowView :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--field);
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+}
+#flowView :is(button, a):hover {
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+#flowView :is(.solid, a, [aria-pressed='true']) {
+  background: var(--ink);
+  color: var(--panel);
+}
+#flowView :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#flowView :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--ink);
+}
+#flowView label,
+#result,
+#incoming,
+#invite {
+  display: grid;
+  gap: 8px;
+  font-weight: 550;
+  min-width: 0;
+}
+#command,
+.flow-row,
+.flow-tabs,
+#queue li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#command {
+  padding: 7px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+#command #ask {
+  background: transparent;
+  border: none;
+}
+#command button {
+  flex: none;
+}
+.flow-row,
+.flow-tabs {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+#examples button {
+  background: transparent;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 5px 10px;
+}
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.flow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 30px);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+#dropzone {
+  position: relative;
+  text-align: center;
+  padding: 54px 10px;
+  border-radius: 16px;
+  border: 1px dashed var(--muted);
+  background: var(--field);
+}
+#dropzone:focus-within {
+  outline: 2px solid var(--accent);
+}
+#dropzone input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#queue {
+  max-height: 320px;
+  overflow: auto;
+}
+#queue li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+#queue li span {
+  flex: 1;
+}
+#flowView progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+#qr svg {
+  width: min(230px, 100%);
+  height: auto;
+  margin: auto;
+  background: white;
+  padding: 8px;
+  border-radius: 14px;
+}
+#incoming textarea {
+  min-height: 140px;
+}
+#result img {
+  max-height: 340px;
+  object-fit: contain;
+}
+@media (max-width: 700px) {
+  .flow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-nav .nav-tab svg {
+    display: none;
+  }
+  .flow-intro {
+    margin-bottom: 18px;
+  }
+  #examples {
+    gap: 0;
+  }
+  #examples button {
+    padding: 4px 7px;
+  }
+  .workspace-nav .nav-tab {
+    padding-inline: 3px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1150px) {
+  .workspace-header .engine-status,
+  .workspace-header .github-link {
+    display: none;
+  }
+  .workspace-nav .nav-tab {
+    padding-inline: 9px;
+  }
+}

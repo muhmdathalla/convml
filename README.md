@@ -114,3 +114,11 @@ The frontend serves its utility CSS and Lucide icon subset locally, so neither T
 ```bash
 npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i styles/utilities.css -o public/utilities.css --minify
 ```
+
+## Flow
+
+Run `npm run build` to install the isolated browser dependencies from `flow/package-lock.json` and copy them to `public/vendor`. This happens on Vercel and before the first local web launch. Use HTTPS or localhost. Ctrl/Cmd + K opens the command bar.
+
+- Commands are matched locally first. The optional Ask AI button sends only the typed command to Gemini via the server using `GEMINI_API_KEY`. Use an API quota for public deployments.
+- Documents stay in browser memory. PDF → DOCX defaults to one rendered page image per section at original dimensions. Editable mode extracts text without OCR. DOCX → PDF creates a visual PDF. Different fonts, floating objects, tracked changes and complex page breaks can affect results. Review before submission. Compression rasterizes pages when needed.
+- Pairing uses PeerJS Cloud signaling and WebRTC. Link holders can join the private session. Links expire after three minutes if unused. Transfer is one file at a time up to 100 MB with receiver consent. A restricted network may prevent direct connections.
