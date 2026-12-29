@@ -658,7 +658,7 @@ app.get('/api/ml/knowledge', (req, res) => {
  * Analyze either an uploaded MLBB screenshot (Vision AI) or selected enemy draft heroes
  */
 app.post('/api/ml/analyze', async (req, res) => {
-  const { imageBase64, mimeType, notes, enemyHeroes, allyHeroes, targetRole } = req.body || {};
+  const { imageBase64, mimeType, notes, enemyHeroes, allyHeroes, bannedHeroes, targetRole } = req.body || {};
 
   try {
     if (imageBase64) {
@@ -667,7 +667,7 @@ app.post('/api/ml/analyze', async (req, res) => {
     }
 
     if (Array.isArray(enemyHeroes) && enemyHeroes.length > 0) {
-      const draftResult = analyzeDraftRuleBased({ enemyHeroes, allyHeroes, targetRole });
+      const draftResult = analyzeDraftRuleBased({ enemyHeroes, allyHeroes, bannedHeroes, targetRole });
       return res.json({ success: true, ...draftResult });
     }
 

@@ -396,17 +396,24 @@
       </div>
     </section>
 
-    <!-- ML ANALYST TAB: Screenshot Vision + M1-M6 Pro Draft & Counter Analyzer -->
+    <!-- ML ANALYST TAB: Screenshot Vision + M1-M7 Pro Draft & Counter Analyzer -->
     <section id="mlAnalystView" class="hidden view tool-view analyst-layout">
       <div class="tool-heading space-y-2">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider">MLBB Pro Analyst</span>
-          <span class="text-[11px] font-mono text-zinc-400">M1–M6 Championship Playbook</span>
+          <span class="text-[11px] font-mono text-zinc-400">S43 · Patch 2.2.38 · 134 heroes</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">MLBB Draft &amp; Match Analyst</h1>
         <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-          Upload a Draft Pick / Scoreboard screenshot or pick enemy heroes below to get pro counter picks, anti-heal &amp; defense itemization, and macro gameplans inspired by M1–M6 champions.
+          Pick the enemy lineup, add your teammates and bans, then choose your lane. Or upload a match screenshot.
         </p>
+        <details class="ml-meta">
+          <summary>Patch notes &amp; pro draft trends · 16 Dec 2026</summary>
+          <p><a href="https://mlbbdex.com/en/patch-notes/2.2.38" target="_blank" rel="noopener">2.2.38</a> · Dori joins mid. EXP siege minions give more experience at 2–5 minutes. Check Retribution damage before contesting objectives.</p>
+          <p><a href="https://mlbbdex.com/en/esports/mpl-id-season-18" target="_blank" rel="noopener">MPL ID S18 · 215 games</a> · Freya 98%, Atlas 93%, Hirara 89%. Plan a disengage and save a second control skill for the dive.</p>
+          <p><a href="https://mlbbdex.com/en/esports/m7-world-championship" target="_blank" rel="noopener">M7 · 137 games</a> · Zhuxin 99%, Yve 91%, Sora 87%. Push side lanes before challenging a zone-control draft at Lord.</p>
+          <p>Historical pick or ban rates, not win rates. Recommendations use matchup rules and role patterns. Lane labels are primary positions.</p>
+        </details>
       </div>
 
       <!-- 1. Screenshot Upload Analyzer -->
@@ -432,12 +439,12 @@
         </div>
       </div>
 
-      <!-- 2. Interactive Enemy Draft Counter Picker (Always works offline/no key) -->
+      <!-- 2. Interactive Draft planner (Always works offline/no key) -->
       <div class="tool-card draft-card rounded-xl border border-subtle bg-zinc-900 p-4 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-subtle pb-3">
           <div>
-            <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-white">Enemy Draft Counter Picker</h2>
-            <p class="text-[11px] font-mono text-zinc-400">Select 1–5 enemy heroes (<span id="mlSelectedCount">0</span>/5 selected)</p>
+            <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-white">Draft planner</h2>
+            <p class="text-[11px] font-mono text-zinc-400">Select 1–5 enemies. Allies and bans are optional.</p>
           </div>
           <select id="mlTargetRole" aria-label="Your role" class="bg-zinc-950 border border-subtle rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200">
             <option value="all">Recommend: All Lanes</option>
@@ -449,12 +456,13 @@
           </select>
         </div>
 
+        <div class="ml-sides" id="mlSides" role="group" aria-label="Add hero to"></div>
         <div id="mlSelectedBar" class="hidden flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-zinc-950 border border-subtle">
-          <span class="text-[10px] font-mono text-zinc-500 uppercase mr-1">Enemy:</span>
+
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="mlHeroSearch" aria-label="Filter enemy heroes" type="text" placeholder="Search by hero or role" class="flex-1 bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+          <input id="mlHeroSearch" aria-label="Filter enemy heroes" type="text" placeholder="Hero, lane, buff or nerf" class="flex-1 bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
           <button id="mlClearHeroesBtn" type="button" class="px-3 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg text-xs font-mono border border-subtle">Reset</button>
         </div>
 
@@ -473,9 +481,9 @@
         <!-- Populated dynamically -->
       </div>
 
-      <!-- 4. M1-M6 World Championship Playbook -->
+      <!-- 4. M1-M7 World Championship Playbook -->
       <div class="tool-card playbook-card space-y-3 border-t border-subtle pt-5">
-        <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-400">M1–M6 World Championship Draft Lessons</h3>
+        <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-400">M1–M7 World Championship Draft Lessons</h3>
         <div id="mlPlaybookGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <!-- Populated dynamically -->
         </div>
@@ -1409,10 +1417,18 @@
     });
 
     // =========================================================
-    // MLBB PRO ANALYST (M1-M6 PLAYBOOK + VISION + COUNTER ENGINE)
+    // MLBB PRO ANALYST (M1-M7 PLAYBOOK + VISION + COUNTER ENGINE)
     // =========================================================
     let mlHeroes = [];
-    let mlSelectedEnemies = [];
+    const mlDraft = {Enemy:[], Ally:[], Ban:[]};
+    let mlSide = 'Enemy';
+    function refreshDraft() {
+      document.getElementById('mlResultCard').classList.add('hidden');
+      renderMlSelectedBar();
+      renderMlHeroPool();
+    }
+    document.getElementById('mlTargetRole').addEventListener('change', refreshDraft);
+
     let mlScreenshotDataUrl = '';
     let mlScreenshotMime = 'image/jpeg';
 
@@ -1432,6 +1448,7 @@
         }
 
         mlHeroes = data.heroes || [];
+        renderMlSelectedBar();
         renderMlHeroPool();
 
         const pbGrid = document.getElementById('mlPlaybookGrid');
@@ -1452,12 +1469,12 @@
     function renderMlHeroPool() {
       const q = (document.getElementById('mlHeroSearch').value || '').trim().toLowerCase();
       const pool = document.getElementById('mlHeroPool');
-      const filtered = mlHeroes.filter(h => !q || h.name.toLowerCase().includes(q) || h.role.toLowerCase().includes(q));
+      const filtered = mlHeroes.filter(h => !q || h.name.toLowerCase().includes(q) || h.role.toLowerCase().includes(q) || h.change?.toLowerCase().includes(q));
       pool.innerHTML = filtered.map(h => {
-        const active = mlSelectedEnemies.includes(h.name);
+        const active = Object.values(mlDraft).some(list => list.includes(h.name));
         return `
           <button type="button" data-hero="${h.name}" class="ml-hero-btn px-2.5 py-1 rounded-md text-[11px] font-mono border transition-colors ${active ? 'border-white bg-white text-black font-semibold' : 'border-subtle bg-zinc-950 text-zinc-300 hover:border-zinc-500'}">
-            ${h.name} <span class="opacity-60 text-[9px]">${h.role}</span>
+            ${h.name} <span class="opacity-60 text-[9px]">${h.role} ${h.change || ""}</span>
           </button>
         `;
       }).join('');
@@ -1465,44 +1482,48 @@
       pool.querySelectorAll('.ml-hero-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const name = btn.dataset.hero;
-          if (mlSelectedEnemies.includes(name)) {
-            mlSelectedEnemies = mlSelectedEnemies.filter(x => x !== name);
-          } else if (mlSelectedEnemies.length < 5) {
-            mlSelectedEnemies.push(name);
-          } else {
-            showToast('Maximum 5 enemy heroes');
-            return;
-          }
-          renderMlSelectedBar();
-          renderMlHeroPool();
+          const owner = Object.keys(mlDraft).find(side => mlDraft[side].includes(name));
+          if (owner) mlDraft[owner] = mlDraft[owner].filter(x => x !== name);
+          else if (mlDraft[mlSide].length < (mlSide === 'Ban' ? 10 : 5)) mlDraft[mlSide].push(name);
+          else return showToast('No free slots in ' + mlSide);
+          refreshDraft();
         });
       });
     }
 
     function renderMlSelectedBar() {
-      document.getElementById('mlSelectedCount').textContent = mlSelectedEnemies.length;
+      const sides = document.getElementById('mlSides');
       const bar = document.getElementById('mlSelectedBar');
-      bar.querySelectorAll('.ml-sel-pill').forEach(el => el.remove());
-      bar.classList.toggle('hidden', mlSelectedEnemies.length === 0);
-      mlSelectedEnemies.forEach(name => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'ml-sel-pill px-2 py-0.5 rounded bg-white text-black text-[10px] font-mono font-semibold flex items-center gap-1';
-        pill.innerHTML = `<span>${name}</span><span>×</span>`;
-        pill.addEventListener('click', () => {
-          mlSelectedEnemies = mlSelectedEnemies.filter(x => x !== name);
-          renderMlSelectedBar();
-          renderMlHeroPool();
-        });
-        bar.appendChild(pill);
-      });
+      sides.replaceChildren();
+      bar.replaceChildren();
+      for (const [side, names] of Object.entries(mlDraft)) {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.textContent = side + ' ' + names.length + '/' + (side === 'Ban' ? 10 : 5);
+        tab.setAttribute('aria-pressed', side === mlSide);
+        tab.onclick = () => { mlSide = side; renderMlSelectedBar(); };
+        sides.append(tab);
+        for (const name of names) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'ml-sel-pill';
+          pill.textContent = side + ' · ' + name + ' ×';
+          pill.onclick = () => {
+            mlDraft[side] = names.filter(x => x !== name);
+            refreshDraft();
+          };
+          bar.append(pill);
+        }
+      }
+      bar.classList.toggle('hidden', !bar.childElementCount);
     }
 
-    document.getElementById('mlHeroSearch')?.addEventListener('input', renderMlHeroPool);
-    document.getElementById('mlClearHeroesBtn')?.addEventListener('click', () => {
-      mlSelectedEnemies = [];
-      renderMlSelectedBar();
-      renderMlHeroPool();
+    document.getElementById('mlHeroSearch').addEventListener('input', renderMlHeroPool);
+    document.getElementById('mlClearHeroesBtn').addEventListener('click', () => {
+      for (const heroes of Object.values(mlDraft)) heroes.length = 0;
+      mlSide = 'Enemy';
+      document.getElementById('mlHeroSearch').value = '';
+      refreshDraft();
     });
 
     document.getElementById('mlScreenshotInput')?.addEventListener('change', (e) => {
@@ -1530,7 +1551,7 @@
           <div class="space-y-2 text-xs font-mono">
             <p class="text-amber-300 font-semibold">Vision AI Key Required for Automatic Screenshot Reading</p>
             <p class="text-zinc-300 leading-relaxed">${data.message}</p>
-            <p class="text-zinc-400">Tip: Select the enemy heroes you see in your screenshot using the <strong>Enemy Draft Counter Picker</strong> right above for instant counter picks &amp; itemization!</p>
+            <p class="text-zinc-400">Tip: Select the enemy heroes you see in your screenshot using the <strong>Draft planner</strong> right above for instant counter picks &amp; itemization!</p>
           </div>
         `;
         card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -1543,7 +1564,7 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between border-b border-subtle pb-2">
               <span class="px-2 py-0.5 rounded bg-white text-black text-[10px] font-mono font-bold uppercase">Vision AI Analysis</span>
-              <span class="text-[10px] font-mono text-zinc-400">M1–M6 Pro Meta Context</span>
+              <span class="text-[10px] font-mono text-zinc-400">M1–M7 Pro Meta Context</span>
             </div>
             <div class="text-xs sm:text-sm text-zinc-200 leading-relaxed font-sans">${escaped}</div>
           </div>
@@ -1574,13 +1595,14 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-2">
-              <p class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Top Counter Picks</p>
+              <p class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Suggested picks</p>
               <div class="space-y-1.5">
+                ${data.counterPicks?.length ? '' : 'No matching picks available. Try another lane.'}
                 ${(data.counterPicks || []).map(c => `
                   <div class="p-2 rounded-lg bg-zinc-950 border border-subtle flex items-center justify-between gap-2">
                     <div>
                       <p class="text-xs font-semibold text-white">${c.name} <span class="text-[10px] font-mono text-zinc-400">(${c.role})</span></p>
-                      <p class="text-[10px] font-mono text-zinc-500">Counters: ${c.against.join(', ')}</p>
+                      <p class="text-[10px] font-mono text-zinc-500">vs ${c.against.join(', ')} · ${c.change || ''}</p><p class="ml-note">${c.reason}</p>
                     </div>
                   </div>
                 `).join('')}
@@ -1588,12 +1610,12 @@
             </div>
 
             <div class="space-y-2">
-              <p class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Priority Counter Items</p>
+              <p class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Team item options</p>
               <div class="space-y-1.5">
                 ${(data.priorityItems || []).map(it => `
                   <div class="p-2 rounded-lg bg-zinc-950 border border-subtle">
                     <p class="text-xs font-semibold text-white">${it.name}</p>
-                    <p class="text-[10px] font-mono text-zinc-500">For: ${it.reasons.join(', ')}</p>
+                    <p class="text-[10px] font-mono text-zinc-500">For: ${it.reasons.join(', ')}</p><p class="ml-note">${it.tip || ''}</p>
                   </div>
                 `).join('')}
               </div>
@@ -1614,7 +1636,7 @@
                 <div class="p-2.5 rounded-lg bg-zinc-950 border border-subtle text-xs space-y-0.5">
                   <div class="flex items-center justify-between font-mono">
                     <span class="font-semibold text-white">${e.name} (${e.role})</span>
-                    <span class="text-[10px] text-zinc-400">Spell: ${e.spell}</span>
+                    <span class="text-[10px] text-zinc-400">Your spell: ${e.spell}</span>
                   </div>
                   <p class="text-zinc-400 text-[11px]">${e.tip}</p>
                 </div>
@@ -1651,7 +1673,7 @@
     });
 
     document.getElementById('mlAnalyzeDraftBtn')?.addEventListener('click', async () => {
-      if (mlSelectedEnemies.length === 0) {
+      if (mlDraft.Enemy.length === 0) {
         showToast('Select at least 1 enemy hero first');
         return;
       }
@@ -1662,7 +1684,8 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            enemyHeroes: mlSelectedEnemies,
+            enemyHeroes: mlDraft.Enemy,
+            allyHeroes: mlDraft.Ally, bannedHeroes: mlDraft.Ban,
             targetRole: document.getElementById('mlTargetRole').value
           })
         });

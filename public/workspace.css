@@ -412,3 +412,17 @@ html,body,.workspace-shell .font-sans {font-family:Manrope,system-ui,sans-serif}
   #urlInput {padding-right:115px}
   #urlInput:placeholder-shown {padding-right:83px}
 }
+
+.ml-meta, .ml-note { font-size: 13px; line-height: 1.55; color: var(--muted); }
+.ml-meta summary { cursor: pointer; color: var(--ink); font-weight: 600; padding: 8px 0; }
+.ml-meta p { max-width: 80ch; margin-block: 7px; }
+.ml-meta a { text-decoration: underline; text-underline-offset: 3px; }
+.ml-sides { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; }
+.ml-sides button, #mlSelectedBar .ml-sel-pill { border: 1px solid var(--line); border-radius: 10px; font-size: 12px; padding: 6px; color: var(--ink); }
+.ml-sides button[aria-pressed="true"] { background: var(--ink) !important; color: var(--panel) !important; }
+.ml-note { margin-top: 5px; }
+@media (max-width: 700px) {
+  #mlAnalystView .draft-card { order: -1; }
+  #mlAnalystView .tool-heading { order: -2; }
+  #mlAnalystView #mlHeroPool { max-height: 32vh; }
+}

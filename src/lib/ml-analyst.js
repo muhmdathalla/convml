@@ -1,7 +1,6 @@
-import axios from 'axios';
 
 /**
- * Strategic lessons from MLBB M-Series World Championships (M1 - M6)
+ * Strategic lessons from MLBB M-Series World Championships (M1 - M7)
  */
 export const M_SERIES_PLAYBOOK = [
   {
@@ -45,6 +44,11 @@ export const M_SERIES_PLAYBOOK = [
     theme: 'Macro Contract & Win-Condition Clarity',
     keyPicks: ['Fanny', 'Suyou', 'Zhuxin', 'Granger', 'Hylos'],
     lesson: 'Setiap draft harus punya kontrak makro yang jelas: split-push pressure atau teamfight choke-point di sekitar Lord.'
+  },
+  {
+    era:'M7 (2026)', champion:'Aurora Gaming PH', theme:'Kontrol ruang di pit',
+    keyPicks:['Zhuxin','Yve','Sora','Kalea'],
+    lesson:'Saat lawan mengunci satu pintu Lord dengan zona, dorong side wave lebih dulu. Masuk dari dua sudut setelah skill zona terpakai.'
   }
 ];
 
@@ -343,61 +347,144 @@ export const HERO_DB = {
   }
 };
 
+// Primary lanes are draft defaults. Existing individual matchups take precedence.
+const groups = {
+  'burst-magic': {Mid:'Selena|Eudora|Aurora|Kadita|Vale|Vexana|Odette|Cecilion|Xavier|Novaria|Zetian|Dori|Gord|Nana', Jungle:'Aamon|Gusion|Karina|Julian', EXP:'Guinevere|Silvanna'},
+  'sustained-magic': {Mid:'Zhask|Lunox|Chang\'e|Lylia|Cyclops|Valir|Kimmy|Faramis|Harley', EXP:'Alice', Gold:'Natan'},
+  'tank-cc': {Roam:'Atlas|Grock|Akai|Minotaur|Lolita|Belerick|Johnson|Baxia|Kaja|Chou|Chip|Carmilla|Kalea|Marcel|Gatotkaca', EXP:'Gloo|Edith|Minsitthar|Jawhead', Jungle:'Barats'},
+  'heal-sustain': {Roam:'Rafaela', EXP:'Uranus|Thamuz|X.Borg|Alucard|Dyrroth|Khaleed|Balmond|Hilda|Lapu-Lapu'},
+  'dps-marksman': {Gold:'Layla|Hanabi|Irithel|Clint|Popol and Kupa|Melissa|Ixia|Obsidia'},
+  'high-mobility': {Jungle:'Hirara|Helcurt|Benedetta|Yi Sun-shin|Hanzo|Saber|Roger', EXP:'Sora|Paquito|Zilong|Yin|Leomord', Roam:'Natalia'},
+  'fighter': {EXP:'Phoveus|Badang|Freya|Martis|Argus|Sun|Aldous|Masha', Jungle:'Bane|Aulus', Gold:'Lesley'},
+  'utility': {Roam:'Diggie'}
+};
+const profiles = {
+  'burst-magic': ['Mathilda|Lancelot|Kagura|Yu Zhong|Claude', "Athena's Shield|Winter Crown", 'Pancing combo pertama dari tepi vision. Masuk lewat sisi kedua setelah kontrol terpakai.'],
+  'sustained-magic': ['Lolita|Hayabusa|Pharsa|Yu Zhong|Beatrix', 'Radiant Armor|Winter Crown', 'Hindari choke sempit. Paksa mage pindah posisi sebelum mulai Lord.'],
+  'tank-cc': ['Diggie|Akai|Valir|Terizla|Karrie', 'Winter Crown|Immortality', 'Pisahkan sudut masuk core dan gold. Jangan beri satu inisiasi dua target.'],
+  'heal-sustain': ['Baxia|Alpha|Lylia|Cici|Karrie', 'Glowing Wand|Sea Halberd|Dominance Ice', 'Terapkan anti-heal sebelum commit. Putus kontak bila target kembali pulih.'],
+  'dps-marksman': ['Lolita|Ling|Pharsa|Yu Zhong|Clint', 'Wind of Nature|Blade Armor', 'Tekan wave gold lalu ancam dari fog. Tunggu skill peel sebelum dive.'],
+  'high-mobility': ['Khufra|Saber|Eudora|Minsitthar|Melissa', 'Winter Crown|Immortality', 'Simpan kontrol untuk titik masuk kedua. Tutup flank sebelum menunjukkan carry.'],
+  fighter: ['Kaja|Fredrinn|Yve|Cici|Karrie', 'Winter Crown|Immortality', 'Potong akses ke carry dengan slow dan jaga jarak saat duel.'],
+  utility: ['Kaja|Ling|Pharsa|Chou|Clint', 'Immortality', 'Pancing Time Journey dengan satu kontrol. Tahan inisiasi utama sampai efeknya habis.']
+};
+const patch = {
+  Buff:'Ruby|Argus|Uranus|Lukas|Aldous|X.Borg|Silvanna|Yu Zhong|Phoveus|Edith|Arlott|Sora|Alice|Zilong|Chou|Lapu-Lapu|Jawhead|Thamuz|Minsitthar|Guinevere|Esmeralda|Terizla|Benedetta|Lancelot|Melissa|Wanwan|Natan',
+  Nerf:'Masha|Barats|Paquito|Cici|Nolan|Obsidia|Kalea',
+  Adjusted:'Freya|Dyrroth|Sun|Fredrinn|Angela|Khufra',
+  New:'Dori'
+};
+const notes = {
+  Alice:'S2 turun dari 350 ke 300 pada level pertama, naik dari 550 ke 650 saat maksimal. Tekan sebelum level skill tinggi dan jangan bertarung rapat.',
+  Aldous:'Damage dasar S1 maksimal naik 450 ke 550. Tutup akses stack lewat kontrol wave dan siapkan peel saat ulti muncul.',
+  Dori:'Keluar dari cincin setelah terkena mark. Pancing knockback dan shield S1 sebelum dive, lalu pisahkan posisi agar stun ulti tidak mengenai dua core.',
+  Atlas:'Jaga jarak saat Perfect Match. Simpan Time Journey untuk Fatal Links jika memakai Diggie.',
+  Freya:'Hindari adu basic attack saat Valkyrie Descent aktif. Kite mundur dan masuk ulang setelah shield turun.',
+  Lesley:'Jangan andalkan armor untuk true damage. Putus kamuflase dengan AoE dan blok peluru ulti untuk rekan ber-HP rendah.',
+  Paquito:'Pantau stack Champ Stance. Tahan dash sampai jab kedua, lalu hukum saat ia keluar dari combo.',
+  Marcel:'Jangan berkumpul di area kontrol. Sisakan satu pemain di luar zona untuk menutup rotasi lawan.',
+  Grock:'Jaga jalur keluar kedua di pit. Jangan berdiri sejajar dinding saat Wild Charge siap.',
+  Hirara:'Tutup akses belakang lewat semak samping dan simpan lock untuk saat ia muncul di dekat carry.'
+};
+const normalize = name => String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+for (const [tag, lanes] of Object.entries(groups)) {
+  const [picks, items, tip] = profiles[tag];
+  for (const [role, names] of Object.entries(lanes)) {
+    for (const name of names.split('|')) {
+      HERO_DB[normalize(name)] = {name, role, tags:[tag], counters:[...new Set(picks.split('|'))],
+        items:items.split('|'), spell:tag === 'tank-cc' ? 'Flicker / Purify' : 'Flicker',
+        tip:notes[name] || tip, profile:true};
+    }
+  }
+}
+for (const hero of Object.values(HERO_DB)) {
+  hero.change = Object.keys(patch).find(k => patch[k].split('|').includes(hero.name));
+}
+const presence = {
+  'MPL ID S18': {Freya:98, Atlas:93, Hirara:89, Paquito:84, Fanny:72, Marcel:69, Nolan:63},
+  M7: {Zhuxin:99, Yve:91, Sora:87, Kalea:86}
+};
+
 export function listSupportedHeroes() {
-  return Object.values(HERO_DB).map(h => ({ name: h.name, role: h.role, tags: h.tags }));
+  return Object.values(HERO_DB).map(h => ({ name: h.name, role: h.role, tags: h.tags, change:h.change })).sort((a,b) => a.name.localeCompare(b.name));
 }
 
 function findHeroEntry(inputName) {
   const norm = String(inputName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (!norm) return null;
-  if (HERO_DB[norm]) return HERO_DB[norm];
+  if (Object.hasOwn(HERO_DB, norm)) return HERO_DB[norm];
   return Object.values(HERO_DB).find(h => h.name.toLowerCase().replace(/[^a-z0-9]/g, '') === norm) || null;
 }
 
-/**
- * Rule-based Draft Counter & Itemization Engine grounded in M1-M6 meta lessons
- */
-export function analyzeDraftRuleBased({ enemyHeroes = [], allyHeroes = [], targetRole = 'all' }) {
-  const matchedEnemies = enemyHeroes.map(findHeroEntry).filter(Boolean);
-  const unmatched = enemyHeroes.filter(n => !findHeroEntry(n));
+const responses = {
+  'high-mobility': ['Khufra|Kaja|Franco|Saber|Fredrinn|Eudora|Aurora|Minsitthar|Ruby|Melissa|Brody','tahan kontrol atau knockback untuk memutus dive'],
+  'heal-sustain': ['Baxia|Carmilla|Fredrinn|Roger|Lunox|Lylia|Cici|Karrie|Claude|Alpha','tekan sustain lewat anti-heal tim dan damage berulang'],
+  'tank-cc': ['Diggie|Valir|Akai|Alpha|Faramis|Ruby|Terizla|Karrie|Claude|Fredrinn','pisahkan formasi dan hukum frontline setelah engage'],
+  'dps-marksman': ['Lolita|Belerick|Ling|Hayabusa|Pharsa|Novaria|Yu Zhong|Benedetta|Clint|Brody','tekan carry dari jarak aman atau flank sebelum ia bebas menembak'],
+  'burst-magic': ['Mathilda|Kagura|Harley|Paquito|Lancelot|Hayabusa|Chou|Benedetta|Claude|Harith','sisakan mobilitas untuk keluar dari combo'],
+  'sustained-magic': ['Kaja|Chou|Ling|Hayabusa|Pharsa|Xavier|Yu Zhong|Benedetta|Beatrix|Clint','paksa mage keluar dari posisi tembak'],
+  default: ['Kaja|Franco|Fredrinn|Alpha|Akai|Valir|Yve|Ruby|Cici|Karrie|Melissa','atur jarak dan isolasi target pertama']
+};
+const itemTips = {
+  'Glowing Wand':'Mage poke · damage menekan shield dan regen menjadi 60% selama 3 detik.',
+  'Sea Halberd':'Damage fisik · pilih bila kamu konsisten mengenai target sustain.',
+  'Dominance Ice':'Frontline · pertimbangkan saat harus menahan serangan jarak dekat.',
+  'Wind of Nature':'Gold fisik · aktifkan sebelum burst fisik, tidak menahan true atau magic damage.',
+  "Athena's Shield":'Burst magic · hindari poke yang memicu pasif sebelum fight.',
+  'Radiant Armor':'Magic berulang · lebih cocok untuk kontak panjang.',
+  'Antique Cuirass':'Frontline · untuk tekanan dari skill fisik.',
+  'Winter Crown':'Aktifkan sebelum combo masuk. Pastikan tim bisa menutup posisi saat beku.',
+  'Blade Armor':'Frontline · opsi melawan basic attack fisik.'
+};
 
-  if (matchedEnemies.length === 0) {
-    throw new Error('Pilih atau masukkan minimal 1 hero musuh yang valid untuk dianalisis.');
+export function analyzeDraftRuleBased({ enemyHeroes = [], allyHeroes = [], bannedHeroes = [], targetRole = 'all' }) {
+  const used = new Set();
+  function read(names, limit) {
+    if (!Array.isArray(names) || names.length > limit) throw new Error('Jumlah hero tidak valid.');
+    return names.map(name => {
+      const hero = findHeroEntry(name);
+      if (!hero || used.has(hero.name)) throw new Error('Hero tidak dikenal atau sudah dipilih.');
+      used.add(hero.name);
+      return hero;
+    });
   }
-
-  // Score counter heroes across all matched enemies
+  const matchedEnemies = read(enemyHeroes, 5);
+  const allies = read(allyHeroes, 5);
+  read(bannedHeroes, 10);
+  if (!matchedEnemies.length) throw new Error('Pilih minimal satu musuh.');
+  const occupied = new Set(allies.map(h => h.role));
+  const needsControl = allies.length && !allies.some(h => h.tags.includes('tank-cc'));
   const counterScores = new Map();
   const itemCounts = new Map();
   const tagCounts = new Map();
 
   for (const enemy of matchedEnemies) {
-    for (const tag of enemy.tags) {
-      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+    for (const tag of enemy.tags) tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+    const [pool, reason] = responses[enemy.tags.find(tag => Object.hasOwn(responses, tag))] || responses.default;
+    const choices = [...new Set([...enemy.counters, ...pool.split('|')])];
+    for (const name of choices) {
+      const h = findHeroEntry(name);
+      if (!h || used.has(h.name) || (targetRole !== 'all' && h.role !== targetRole)) continue;
+      const idx = enemy.counters.indexOf(name);
+      const direct = !enemy.profile && idx >= 0;
+      const control = needsControl && h.tags.includes('tank-cc');
+      const pick = counterScores.get(h.name) || {name:h.name, role:h.role, against:[],
+        score:(control ? 2 : 0) - (targetRole === 'all' && occupied.has(h.role) ? 3 : 0),
+        reason:control ? 'Menambah kontrol untuk tim. ' : '', change:h.change};
+      if (pick.against.includes(enemy.name)) continue;
+      pick.against.push(enemy.name);
+      pick.score += direct ? 5 + 1/(1+idx) : idx >= 0 ? 3 : 2;
+      if (pick.against.length === 1) pick.reason += direct ? 'Matchup khusus · ' + enemy.tip : 'Pola peran · ' + reason + '.';
+      counterScores.set(h.name,pick);
     }
-    enemy.counters.forEach((cName, idx) => {
-      const weight = enemy.counters.length - idx;
-      const prev = counterScores.get(cName) || { name: cName, score: 0, against: [] };
-      prev.score += weight;
-      if (!prev.against.includes(enemy.name)) prev.against.push(enemy.name);
-      counterScores.set(cName, prev);
-    });
-    enemy.items.forEach((it, idx) => {
-      const prev = itemCounts.get(it) || { name: it, score: 0, reasons: [] };
-      prev.score += (enemy.items.length - idx);
-      if (!prev.reasons.includes(enemy.name)) prev.reasons.push(enemy.name);
-      itemCounts.set(it, prev);
+    enemy.items.forEach((name, i) => {
+      const item = itemCounts.get(name) || {name, score:0, reasons:[], tip:itemTips[name]};
+      item.score += enemy.items.length - i;
+      item.reasons.push(enemy.name);
+      itemCounts.set(name,item);
     });
   }
-
-  // Filter counter picks by role if targetRole is specified (and hero exists in HERO_DB)
-  const sortedCounters = [...counterScores.values()]
-    .map(c => {
-      const info = findHeroEntry(c.name);
-      return { ...c, role: info?.role || 'Flex' };
-    })
-    .filter(c => targetRole === 'all' || c.role === 'Flex' || c.role.toLowerCase() === targetRole.toLowerCase())
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 6);
+  const sortedCounters = [...counterScores.values()].sort((a,b) => b.score-a.score).slice(0,6);
 
   const priorityItems = [...itemCounts.values()]
     .sort((a, b) => b.score - a.score)
@@ -418,6 +505,8 @@ export function analyzeDraftRuleBased({ enemyHeroes = [], allyHeroes = [], targe
   if (hasHeavyCC) threats.push('Heavy CC Chain (Pertimbangkan Diggie Roam atau Purify pada Core/Gold Laner)');
 
   const gameplan = [
+    '2–5 menit · EXP siege minion naik. Clear sebelum rotasi Turtle. Cek angka Retribution sebelum contest, kini berdasarkan menit penuh, bukan level.',
+    ...(needsControl ? ['Cek komposisi · belum ada tank pemegang kontrol yang terdeteksi. Pastikan ada inisiator atau peel sebelum mengunci carry.'] : []),
     hasMobility
       ? 'Early (0-4m): Kawal atau invasi buff musuh ala ECHO M4; jangan beri assassin ruang snowball gratis.'
       : 'Early (0-4m): Amankan prioritas wave clear di Mid & EXP agar Roam bebas buka vision Turtle pertama.',
@@ -429,15 +518,17 @@ export function analyzeDraftRuleBased({ enemyHeroes = [], allyHeroes = [], targe
 
   return {
     mode: 'rule-engine',
-    enemies: matchedEnemies.map(e => ({ name: e.name, role: e.role, tip: e.tip, spell: e.spell })),
-    unmatched,
+    enemies: matchedEnemies.map(e => ({ name: e.name, role: e.role, tip: [e.change && '2.2.38 · ' + e.change, e.profile && !notes[e.name] && 'Pola peran', e.tip,
+      ...Object.entries(presence).filter(([,stats]) => stats[e.name]).map(([event,stats]) => event + ' · pick/ban ' + stats[e.name] + '%')].filter(Boolean).join(' · '),
+      spell:targetRole === 'Jungle' ? 'Retribution' : e.spell })),
+    unmatched: [],
     allyHeroes,
     targetRole,
     threats,
     counterPicks: sortedCounters,
     priorityItems,
     gameplan,
-    mSeriesRef: hasHeal ? M_SERIES_PLAYBOOK[2] : (hasMobility ? M_SERIES_PLAYBOOK[4] : M_SERIES_PLAYBOOK[5])
+    mSeriesRef: matchedEnemies.some(h => presence.M7[h.name]) ? M_SERIES_PLAYBOOK[6] : hasHeal ? M_SERIES_PLAYBOOK[2] : (hasMobility ? M_SERIES_PLAYBOOK[4] : M_SERIES_PLAYBOOK[5])
   };
 }
 
@@ -460,11 +551,14 @@ export async function analyzeScreenshotWithVision({ imageBase64, mimeType = 'ima
     throw new Error('Gambar screenshot kosong atau tidak valid.');
   }
 
-  const systemPrompt = `Kamu adalah Analis Pro Mobile Legends: Bang Bang (MLBB) setingkat analis MPL & M-Series World Championship (M1-M6).
+  const systemPrompt = `Kamu adalah Analis Pro Mobile Legends: Bang Bang (MLBB) setingkat analis MPL & M-Series World Championship (M1-M7).
 Tugasmu menganalisis screenshot Draft Pick, Loading Screen, atau In-Game Scoreboard MLBB yang diupload user.
 Gunakan prinsip strategi pro:
 - M1/M2: Respect bans & objective control
 - M3/M4: Anti-UBE sustain (Lifebane tidak stack: pilih Dominance Ice/Sea Halberd/Glowing Wand sesuai role), Flex picks, buff invade
+- S43 patch 2.2.38: siege EXP lebih bernilai menit 2–5, Retribution mengikuti menit penuh. Perubahan: ${JSON.stringify(patch)}.
+- Hero valid: ${listSupportedHeroes().map(h => h.name).join(', ')}. Jangan rekomendasikan hero yang sudah dipilih atau diban. Tandai pembacaan yang tidak pasti.
+- Persentase pick atau ban historis (bukan win rate): ${JSON.stringify(presence)}. Pisahkan fakta pertandingan dari inferensi taktis.
 - M5/M6: Hard CC vs High Mobility, Win-condition macro contract, timing Wind of Nature/Winter Crown/Athena/Radiant.
 
 Jawab dalam Bahasa Indonesia yang terstruktur, singkat, tajam, dan praktis:
@@ -474,6 +568,7 @@ Jawab dalam Bahasa Indonesia yang terstruktur, singkat, tajam, dan praktis:
 4. **Rekomendasi Counter Item & Battle Spell** (spesifik per role)
 5. **Gameplan Makro (Early / Mid / Late & Setup Lord)**`;
 
+  const { default: axios } = await import('axios');
   const resp = await axios.post(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
     {
