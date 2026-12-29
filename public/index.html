@@ -93,9 +93,10 @@
 
 
         <section class="quote" aria-label="USD to IDR"><div><strong id="rate">USD / IDR</strong><small id="stamp">Checking rate…</small></div><button id="refresh" aria-label="Refresh exchange rate">↻</button></section>
-        <div class="signal-art" aria-hidden="true">
-          <canvas id="signalCanvas"></canvas>
-          <div class="signal-grain"></div>
+        <div class="market">
+          <div class="market-bar"><span id="movement"></span><button aria-pressed="true" data-days="1">24H</button><button aria-pressed="false" data-days="5">5D</button></div>
+          <canvas id="prices" tabindex="0" aria-label="USD to IDR history. Use arrow keys to inspect prices."></canvas>
+          <output id="point"></output>
         </div>
         <div class="hero-formats" aria-label="Supported media types">
           <div><i data-lucide="film" aria-hidden="true"></i><span><strong>Video</strong><small>MP4 &amp; HD streams</small></span></div>

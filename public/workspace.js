@@ -75,6 +75,7 @@
   let quote;
   const rate=document.querySelector('#rate'), stamp=document.querySelector('#stamp'), refresh=document.querySelector('#refresh');
   function showRate(){
+    plot();
     if(!quote) return;
     rate.textContent='1 USD = '+quote.price.toLocaleString('id-ID',{style:'currency',currency:'IDR'});
     const date=new Date(quote.time*1000);
@@ -89,11 +90,10 @@
       quote=await response.json();
       showRate();
     }catch{
-      quote=null;rate.textContent='USD / IDR';stamp.textContent='Rate unavailable · Retry';
+      quote=null;plot();rate.textContent='USD / IDR';stamp.textContent='Rate unavailable · Retry';
     }finally{refresh.disabled=false}
   }
   refresh.onclick=updateRate;
-  updateRate();
   setInterval(updateRate,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickClock();updateRate()}});
   // Engine availability is represented accurately, not a hard-coded online badge.
@@ -108,126 +108,90 @@
     })
     .catch(() => { engine.dataset.state = 'unknown'; engineText.textContent = 'Media engine'; });
 
-  // A custom parametric contour field, not a static chart or fabricated analytics.
-  // The surface grows from a quiet field into its resting shape once per entry.
-  const canvas = document.getElementById('signalCanvas');
-  const ctx = canvas?.getContext('2d');
-  const hero = document.querySelector('.extractor-hero');
-  let width = 0, height = 0, pixelRatio = 1, frame = 0, current = 1;
-  const rows = 51, columns = 105;
-  const gauss = (x, center, radius) => Math.exp(-(((x - center) / radius) ** 2));
-  const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
-  const mix = (a, b, w) => a.map((value, index) => Math.round(value + (b[index] - value) * w));
-  function field(x, depth, strength) {
-    const crest1 = .54 * gauss(x, .31 + .105 * depth, .16) * gauss(depth, .39, .39);
-    const crest2 = .33 * gauss(x, .77 - .06 * depth, .15) * gauss(depth, .43, .39);
-    const ridge = .085 * Math.sin((x * 3.25 + depth * .7) * Math.PI) * gauss(depth, .5, .65);
-    return .40 + .63 * depth - (crest1 * (.20 + .80 * strength) + crest2 + ridge) * .90;
-  }
-  function line(depth, strength) {
-    const points = [];
-    for (let i = 0; i <= columns; i++) {
-      const x = -.05 + 1.10 * i / columns;
-      points.push([x * width, height * field(x, depth, strength)]);
+  const chart = document.querySelector('#prices');
+  const movement = document.querySelector('#movement');
+  const point = document.querySelector('#point');
+  const ranges = document.querySelectorAll('[data-days]');
+  const priceText = n => n.toLocaleString('id-ID',{maximumFractionDigits:2});
+  let days = 1, selected = -1, series = [];
+  function plot(pointer) {
+    const w = chart.clientWidth, h = chart.clientHeight;
+    if (!w) return;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    chart.width = w * scale;
+    chart.height = h * scale;
+    const ctx = chart.getContext('2d');
+    ctx.scale(scale,scale);
+    const style = getComputedStyle(chart);
+    const color = name => style.getPropertyValue('--'+name).trim();
+    point.textContent = '';
+    series = (quote?.history || []).filter(([t]) => t >= quote.time-days*86400);
+    if (series.length < 2) {
+      movement.style.color = color('muted');
+      movement.textContent = 'History unavailable';
+      chart.style.height='0px';
+      return;
     }
-    return points;
-  }
-  function gradient(depth, strength) {
-    const gr = ctx.createLinearGradient(0, 0, width, 0);
-    for (let i = 0; i <= 24; i++) {
-      const x = i / 24;
-      const slope = (field(x + .004, depth, strength) - field(x - .004, depth, strength)) / .008;
-      const shade = clamp(238 - slope * 30 - gauss(depth,.76,.2) * 10, 162, 251);
-      const neutral = [shade,shade,shade - 3];
-      const warmWeight = clamp(gauss(x,.35 + .10*depth,.20) * gauss(depth,.43,.35) * 1.7 * strength);
-      const tip = clamp((.83 - depth) * 1.95 + (x - .25) * .8);
-      const color = tip < .56
-        ? mix([255,176,109],[255,76,70],tip/.56)
-        : mix([255,76,70],[207,0,105],(tip-.56)/.44);
-      const shadedColor = color.map(c => clamp(c - Math.max(0,slope)*19,0,255));
-      const rgb = mix(neutral,shadedColor,warmWeight);
-      gr.addColorStop(x, `rgb(${rgb.join(',')})`);
+    if (chart.style.height) { chart.style.height=''; return plot(); }
+    const [start,first] = series[0], [end,last] = series.at(-1);
+    const delta = last-first;
+    const night = ['dim','dark'].includes(document.documentElement.dataset.theme);
+    const ink = delta===0 ? color('muted') : delta>0 ? (night?'#51e4b0':'#007857') : (night?'#ff8599':'#ba2047');
+    movement.style.color = ink;
+    movement.textContent = (delta>0?'+':'')+priceText(delta)+' IDR ('+(100*delta/first).toFixed(2)+'%)';
+    const values = series.map(p=>p[1]);
+    const low = Math.min(...values), high = Math.max(...values);
+    const pad = Math.max(.5,(high-low)*.1);
+    const right = w-66, bottom = h-28;
+    const x = t => 6+(right-6)*(t-start)/(end-start);
+    const y = v => 14+(bottom-14)*(high+pad-v)/(high-low+2*pad);
+    ctx.font='11px system-ui';
+    ctx.fillStyle=color('muted');
+    ctx.strokeStyle=color('line');
+    for(let i=0;i<4;i++){
+      const v=high+pad-(high-low+2*pad)*i/3;
+      ctx.beginPath();ctx.moveTo(6,y(v));ctx.lineTo(right,y(v));ctx.stroke();
+      ctx.fillText(priceText(v),right+10,y(v)+4,55);
+      const date=new Date((start+(end-start)*i/3)*1000);
+      ctx.textAlign=i===0?'left':i===3?'right':'center';
+      ctx.fillText(days===1?timeFormat.format(date):localDate.format(date),6+(right-6)*i/3,h-6,(right-8)/3);
+      ctx.textAlign='left';
     }
-    return gr;
-  }
-  function path(points, reverse = false) {
-    if (!reverse) for (let i=0; i<points.length; i++) ctx.lineTo(points[i][0],points[i][1]);
-    else for (let i=points.length-1; i>=0; i--) ctx.lineTo(points[i][0],points[i][1]);
-  }
-  function draw(strength) {
-    if (!ctx || !width || !height) return;
-    current = strength;
-    ctx.clearRect(0, 0, width, height);
-    const back = ctx.createLinearGradient(0,0,0,height);
-    back.addColorStop(0,'rgba(239,238,235,0)');
-    back.addColorStop(.4,'#efeeeb');
-    back.addColorStop(1,'#e7e6e2');
-    ctx.fillStyle = back;
-    ctx.fillRect(0, 0, width, height);
-    let previous = line(0,strength);
-    for (let row=1; row<=rows; row++) {
-      const depth = row/rows;
-      const points = line(depth,strength);
-      ctx.beginPath();
-      ctx.moveTo(previous[0][0],previous[0][1]);
-      path(previous); path(points,true); ctx.closePath();
-      ctx.fillStyle = gradient(depth,strength);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(points[0][0],points[0][1]);
-      path(points);
-      ctx.strokeStyle = `rgba(255,255,255,${.34 + .20*gauss(depth,.4,.25)})`;
-      ctx.lineWidth = .9;
-      ctx.stroke();
-      previous = points;
+    const line = new Path2D();
+    for(const [t,v] of series) line.lineTo(x(t),y(v));
+    const area=new Path2D(line);
+    area.lineTo(right,bottom);area.lineTo(6,bottom);area.closePath();
+    const fill=ctx.createLinearGradient(0,0,0,bottom);
+    fill.addColorStop(0,ink+'50');fill.addColorStop(1,ink+'00');
+    ctx.fillStyle=fill;ctx.fill(area);
+    ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke(line);
+    if(typeof pointer==='number') selected=series.reduce((best,p,i)=>Math.abs(x(p[0])-pointer)<Math.abs(x(series[best][0])-pointer)?i:best,0);
+    const [t,v] = series[selected] || series.at(-1);
+    if(series[selected]){
+      ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x(t),12);ctx.lineTo(x(t),bottom);ctx.stroke();
+      const date=new Date(t*1000);
+      point.textContent=localDate.format(date)+' '+timeFormat.format(date)+' · Rp '+priceText(v);
+      point.style.left=Math.max(0,Math.min(w-point.offsetWidth,x(t)-point.offsetWidth/2))+'px';
     }
-    // A soft veil grounds the foreground in the workspace material.
-    const veil = ctx.createLinearGradient(0, height*.68, 0, height);
-    veil.addColorStop(0,'rgba(239,238,235,0)');
-    veil.addColorStop(1,'rgba(239,238,235,.96)');
-    ctx.fillStyle = veil;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x(t),y(v),4,0,2*Math.PI);ctx.fill();
   }
-  function resizeCanvas() {
-    if (!canvas || !ctx) return;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    width = rect.width; height = rect.height;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
-    ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
-    draw(current);
-  }
-  function animateField() {
-    if (!canvas || !ctx || !hero?.getClientRects().length) return;
-    cancelAnimationFrame(frame);
-    resizeCanvas();
-    if (reduced.matches || document.hidden) { draw(1); return; }
-    let start = 0, last = -100;
-    const duration = 2050;
-    function step(now) {
-      if (!start) start = now;
-      const progress = clamp((now-start)/duration);
-      if (now-last >= 32 || progress === 1) {
-        const easing = 1 - (1-progress)**3;
-        draw(.08 + .92*easing);
-        last = now;
-      }
-      if (progress < 1 && !document.hidden && !reduced.matches && hero?.getClientRects().length) frame = requestAnimationFrame(step);
-      else draw(1);
-    }
-    draw(.08);
-    frame = requestAnimationFrame(step);
-  }
-  if (canvas && ctx) {
-    if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe(canvas);
-    else window.addEventListener('resize',resizeCanvas,{passive:true});
-    animateField();
-    reduced.addEventListener?.('change',() => { cancelAnimationFrame(frame); draw(1); });
-    document.addEventListener('visibilitychange',() => { if(document.hidden) { cancelAnimationFrame(frame); draw(1); } });
-  }
+  ranges.forEach(button=>button.onclick=()=>{
+    days=Number(button.dataset.days);
+    ranges.forEach(b=>b.setAttribute('aria-pressed',b===button));
+    selected=-1;plot();
+  });
+  chart.onpointermove=chart.onpointerdown=e=>plot(e.clientX-chart.getBoundingClientRect().left);
+  chart.onpointerleave=chart.onblur=()=>{ selected=-1;plot(); };
+  chart.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key)||!series.length)return;
+    e.preventDefault();
+    selected=Math.max(0,Math.min(series.length-1,(selected<0?series.length-1:selected)+(e.key==='ArrowLeft'?-1:1)));
+    plot();
+  };
+  new ResizeObserver(()=>plot()).observe(chart);
+  new MutationObserver(()=>plot()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
+  updateRate();
   // Re-enter each tool with a subtle reveal; keep the current handlers/state intact.
   document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -235,8 +199,8 @@
       const view = document.getElementById(target);
       if (!view) return;
       if (!reduced.matches && view.animate) view.animate([{ opacity: .15, transform:'translateY(8px)' }, { opacity: 1, transform:'none' }], { duration: 380, easing:'cubic-bezier(.22,.78,.22,1)' });
-      cancelAnimationFrame(frame);
-      if (tab.dataset.nav === 'extractor') animateField();
+
+      if (tab.dataset.nav === 'extractor') plot();
     });
   });
 })();
