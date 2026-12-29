@@ -3,6 +3,11 @@ import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 mkdirSync('../public/vendor', { recursive: true });
 for (const source of [
+  '@ffmpeg/core/dist/umd/ffmpeg-core.js',
+  '@ffmpeg/core/dist/umd/ffmpeg-core.wasm',
+  'onnxruntime-web/dist/ort.wasm.min.mjs',
+  'onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
+  'onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
   'peerjs/dist/peerjs.min.js',
   'qrcode-generator/qrcode.js',
   'jszip/dist/jszip.min.js',
@@ -14,3 +19,5 @@ for (const source of [
   'docx-preview/dist/docx-preview.min.js',
 ])
   cpSync('node_modules/' + source, '../public/vendor/' + source.split('/').pop(), { recursive: true });
+cpSync('node_modules/demucs-web/src', '../public/vendor/demucs', {recursive:true});
+cpSync('node_modules/demucs-web/LICENSE', '../public/vendor/demucs/LICENSE');

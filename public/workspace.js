@@ -195,7 +195,7 @@
   // Re-enter each tool with a subtle reveal; keep the current handlers/state intact.
   document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      const target = { extractor: 'extractorView', doksli: 'doksliView', ml: 'mlAnalystView', flow: 'flowView' }[tab.dataset.nav];
+      const target = { extractor: 'extractorView', doksli: 'doksliView', ml: 'mlAnalystView', studio: 'studioView', flow: 'flowView' }[tab.dataset.nav];
       const view = document.getElementById(target);
       if (!view) return;
       if (!reduced.matches && view.animate) view.animate([{ opacity: .15, transform:'translateY(8px)' }, { opacity: 1, transform:'none' }], { duration: 380, easing:'cubic-bezier(.22,.78,.22,1)' });

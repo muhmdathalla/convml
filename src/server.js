@@ -31,10 +31,10 @@ app.post('/api/flow-command', async (req,res) => {
   if(typeof text!=='string'||!text.trim()||text.length>400) return res.status(400).json({error:'Use 1–400 characters.'});
   const key=process.env.GEMINI_API_KEY;
   if(!key) return res.status(503).json({error:'AI is offline. Choose a task or use a command example.'});
-  const tasks=['word','pdf','merge','photos','compress','zip','rename','transfer','ml','doksli','extractor','unknown'];
+  const tasks=['word','pdf','merge','photos','compress','zip','rename','transfer','ml','doksli','extractor','studio','unknown'];
   try {
     const {data}=await axios.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
-      systemInstruction:{parts:[{text:'Classify the Indonesian or English request. word=PDF to DOCX, pdf=DOCX to PDF, merge=merge PDFs, photos=images to A4 PDF, compress=shrink PDF, transfer=send to device, ml=MLBB draft, doksli=stickers, extractor=media URL. Unsupported requests: unknown.'}]},
+      systemInstruction:{parts:[{text:'Classify the Indonesian or English request. word=PDF to DOCX, pdf=DOCX to PDF, merge=merge PDFs, photos=images to A4 PDF, compress=shrink PDF, transfer=send to device, ml=MLBB draft, doksli=stickers, extractor=media URL, studio=audio mastering and stems. Unsupported requests: unknown.'}]},
       contents:[{role:'user',parts:[{text}]}],
       generationConfig:{responseMimeType:'text/x.enum',responseSchema:{type:'STRING',enum:tasks},temperature:0}
     },{headers:{'x-goog-api-key':key},timeout:12000});

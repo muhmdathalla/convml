@@ -6,6 +6,7 @@ export function interpret(input) {
   let task;
   if (/kirim|transfer|airdrop|share|pair device/.test(q)) task = 'transfer';
   else if (link) task = 'extractor';
+  else if (/remaster|studio|vokal|vocal|reverb|stem separation/.test(q)) task = 'studio';
   else if (/stiker|sticker|doksli/.test(q)) task = 'doksli';
   else if (/draft|hero|counter|mlbb|musuh/.test(q)) task = 'ml';
   else if (/rename|ganti nama|rapi.*nama/.test(q)) task = 'rename';

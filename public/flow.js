@@ -77,7 +77,7 @@ function route({ task, size, edit, link }) {
     $('askAI').hidden = false;
     return;
   }
-  if (['ml', 'doksli', 'extractor'].includes(task)) {
+  if (['ml', 'doksli', 'extractor', 'studio'].includes(task)) {
     document.querySelector('[data-nav="' + task + '"]').click();
     if (task === 'ml') document.dispatchEvent(new CustomEvent('flow-draft', { detail: $('ask').value }));
     if (task === 'extractor' && link) {

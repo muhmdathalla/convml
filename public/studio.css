@@ -1,0 +1,264 @@
+#studioView {
+  max-width: 1160px;
+  margin: auto;
+  color: var(--ink);
+  font-size: 14px;
+  padding: clamp(12px, 3vw, 40px) 0;
+}
+#studioView [hidden] {
+  display: none !important;
+}
+.studioTop,
+.studioLine,
+.ab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.studioTop {
+  margin-bottom: 24px;
+}
+.studioTop h1 {
+  font-size: clamp(26px, 4vw, 46px);
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.studioTop small {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.studioGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(318px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.studioCard,
+.deck {
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.studioCard {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.studioCard h2,
+.studioCard summary {
+  font-weight: 650;
+  font-size: 18px;
+  letter-spacing: -0.035em;
+}
+.studioCard summary {
+  cursor: pointer;
+}
+#studioView details {
+  margin-top: 14px;
+}
+.deck {
+  background: linear-gradient(145deg, #292829, #121216);
+  color: white;
+}
+#trackName {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#trackInfo,
+#elapsed {
+  font: 12px monospace;
+  color: #dfdadc;
+  white-space: nowrap;
+}
+#timeline {
+  position: relative;
+  margin: 16px 0;
+}
+#scope {
+  width: 100%;
+  height: clamp(130px, 16vw, 225px);
+}
+#seek {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+#timeline:focus-within {
+  outline: 1px solid #ff87ad;
+}
+#studioView :is(button, select, a),
+.studioPick {
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--field);
+  padding: 10px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+#studioView :disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#studioView :is(#renderTrack, #exportTrack, .studioPick, #presets [aria-pressed='true'], #audioSave a) {
+  background: var(--ink);
+  color: var(--panel);
+}
+.studioPick {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+.studioPick:focus-within {
+  outline: 2px solid var(--accent);
+}
+.studioPick input {
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+#studioView .deck button {
+  color: white;
+  background: #ffffff15;
+}
+#studioView .deck [aria-pressed='true'] {
+  color: #151519;
+  background: #f9f7f4;
+}
+.ab {
+  gap: 4px;
+}
+#studioView p,
+#analysis {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+#analysis {
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+#presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+#studioView #presets button {
+  padding: 9px 4px;
+}
+#studioView :is(button, a):hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#knobs label,
+#stems label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 13px;
+}
+#studioView input[type='range'] {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 28px;
+  accent-color: var(--accent);
+}
+#studioView output {
+  font-variant-numeric: tabular-nums;
+}
+#renderTrack {
+  width: 100%;
+  margin: 18px 0 10px;
+}
+#audioFormat {
+  min-width: 0;
+  flex: 1;
+}
+#audioSave {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1151px) and (max-width: 1300px) {
+  .workspace-header .engine-status {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .studioGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-nav .nav-tab svg {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .workspace-nav .nav-tab {
+    padding-inline: 2px;
+    font-size: 11px;
+    min-width: 0;
+    flex: auto;
+  }
+  .studioTop {
+    margin-bottom: 16px;
+  }
+  #studioView :is(button, select, .studioPick) {
+    padding: 9px;
+    font-size: 12px;
+  }
+  #studioView .deck .studioLine {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #presets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #trackInfo {
+    font-size: 10px;
+  }
+  #elapsed {
+    font-size: 11px;
+  }
+}
+@media (max-width: 365px) {
+  .workspace-nav .nav-tab {
+    font-size: 10px;
+  }
+  .ab {
+    width: 100%;
+  }
+  .ab button {
+    flex: 1;
+  }
+}
+.compareLevel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#matchLevel {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+#autoMaster {
+  width: 100%;
+  margin: 12px 0 6px;
+}

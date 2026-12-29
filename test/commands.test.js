@@ -12,6 +12,7 @@ test('Flow local command routing', () => {
     ['jadikan ZIP', 'zip'],
     ['ganti nama file', 'rename'],
     ['counter Fanny', 'ml'],
+    ['remaster lagu', 'studio'],
     ['https://instagram.com/p/test', 'extractor'],
     ['belum dikenal', undefined],
   ])

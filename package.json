@@ -13,7 +13,8 @@
     "pm2:logs": "npx pm2 logs whats-tok",
     "pm2:restart": "npx pm2 restart whats-tok",
     "preweb": "node flow/ensure.mjs",
-    "prestart": "node flow/ensure.mjs"
+    "prestart": "node flow/ensure.mjs",
+    "test": "node flow/ensure.mjs && node --test test/*.test.js"
   },
   "keywords": [
     "whatsapp-bot",

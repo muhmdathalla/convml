@@ -16,6 +16,8 @@
   <script src="/workspace.js" defer></script>
   <link rel="stylesheet" href="/flow.css">
   <script type="module" src="/flow.js"></script>
+  <link rel="stylesheet" href="/studio.css">
+  <script type="module" src="/studio.js"></script>
 </head>
 <body class="antialiased selection:bg-white selection:text-black">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -30,6 +32,7 @@
         <button type="button" data-nav="doksli" class="nav-tab text-zinc-400"><i data-lucide="sticker" aria-hidden="true"></i><span>Doksli</span></button>
         <button type="button" data-nav="ml" class="nav-tab text-zinc-400"><i data-lucide="scan-line" aria-hidden="true"></i><span>ML Analyst</span></button>
         <button type="button" data-nav="flow" class="nav-tab text-zinc-400"><span>Flow</span></button>
+        <button type="button" data-nav="studio" class="nav-tab text-zinc-400"><span>Studio</span></button>
       </nav>
       <div class="header-tools">
         <div class="theme-control"><select id="theme" aria-label="Color theme"><option value="auto">Auto</option><option value="morning">Morning</option><option value="light">Light</option><option value="sunset">Sunset</option><option value="dim">Dim</option><option value="dark">Dark</option></select></div>
@@ -555,6 +558,55 @@
           <button id="send" class="solid" disabled>Send →</button>
           <p id="delivery" role="status"></p><progress hidden id="meter"></progress>
           <div id="incoming"></div>
+        </div>
+      </div>
+    </section>
+    <section class="view hidden" id="studioView" aria-labelledby="studioTitle">
+      <div class="studioTop">
+        <div><small>Universal / Audio</small><h1 id="studioTitle">Mastering Studio</h1></div>
+        <label class="studioPick">＋ Open audio<input id="trackFile" type="file" accept="audio/*,.wav,.flac,.mp3,.m4a"></label>
+      </div>
+      <div class="studioGrid">
+        <div>
+          <div class="deck">
+            <div class="studioLine"><strong id="trackName">Bring your recording back to life.</strong><small id="trackInfo">LOCAL</small></div>
+            <div id="timeline">
+              <canvas id="scope" width="1440" height="340"></canvas>
+              <input type="range" min="0" max="1000" value="0" aria-label="Playback position" id="seek" disabled>
+            </div>
+            <div class="studioLine">
+              <button id="playTrack" disabled>▶︎ Play</button>
+              <output id="elapsed">0:00 / 0:00</output>
+              <div class="ab"><button id="dry" aria-pressed="true" disabled>Original</button><button id="wet" disabled>Master</button></div>
+            </div>
+          </div>
+          <label class="compareLevel"><input id="matchLevel" type="checkbox"> Match playback volume for A/B</label>
+          <p id="studioStatus" role="status">Choose WAV, FLAC, MP3 or M4A. Audio stays on this device.</p>
+          <button id="stopWork" hidden>Cancel processing</button>
+          <div id="analysis" class="studioLine" hidden></div>
+          <div class="studioCard">
+            <h2>Sound palette</h2>
+            <div id="presets"></div>
+            <p id="paletteNote"></p>
+          </div>
+          <details class="studioCard">
+            <summary>AI stem mixer</summary>
+            <p>Separate vocals, bass, drums and backing with Demucs. Downloads a model (~172 MB) from Hugging Face. Desktop recommended. Your recording stays local.</p>
+            <button id="split" disabled>Separate tracks</button>
+            <div id="stems"></div>
+          </details>
+        </div>
+        <div class="studioCard">
+          <div class="studioLine"><h2>Master controls</h2><button id="resetMaster">Reset</button></div>
+          <button id="autoMaster" disabled>Auto · adapt to recording</button>
+          <div id="knobs"></div>
+          <button id="renderTrack" disabled>Render master →</button>
+          <div class="studioLine">
+            <select id="audioFormat" aria-label="Export format"><option value="wav">WAV · 24 bit</option><option value="flac">FLAC · lossless</option><option value="mp3">MP3 · 320 kbps</option></select>
+            <button id="exportTrack" disabled>Export</button>
+          </div>
+          <p>44.1 kHz stereo · WAV runs locally. First MP3 or FLAC export loads an extra 31 MB encoder.</p>
+          <div id="audioSave" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -1203,6 +1255,7 @@
           t.classList.toggle('text-zinc-400', !active);
           if (active) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
+        document.getElementById('studioView').classList.toggle('hidden', target !== 'studio');
         document.getElementById('flowView').classList.toggle('hidden', target !== 'flow');
         extractorView.classList.toggle('hidden', target !== 'extractor');
         doksliView.classList.toggle('hidden', target !== 'doksli');

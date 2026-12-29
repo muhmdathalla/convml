@@ -122,3 +122,9 @@ Run `npm run build` to install the isolated browser dependencies from `flow/pack
 - Commands are matched locally first. The optional Ask AI button sends only the typed command to Gemini via the server using `GEMINI_API_KEY`. Use an API quota for public deployments.
 - Documents stay in browser memory. PDF → DOCX defaults to one rendered page image per section at original dimensions. Editable mode extracts text without OCR. DOCX → PDF creates a visual PDF. Different fonts, floating objects, tracked changes and complex page breaks can affect results. Review before submission. Compression rasterizes pages when needed.
 - Pairing uses PeerJS Cloud signaling and WebRTC. Link holders can join the private session. Links expire after three minutes if unused. Transfer is one file at a time up to 100 MB with receiver consent. A restricted network may prevent direct connections.
+
+## Audio Studio
+
+Choose Studio or use the Flow command “remaster lagu”. Import a mono or stereo recording you have permission to edit. Playback and export run locally at 44.1 kHz. Compare at matched volume, then save each master before revising it. Styles are DSP variations. The instrument layer follows the strongest pitches in the uploaded signal. It can mistrack dense mixes, so lower the layer or use Original+ for fidelity. Quiet tail reduction attenuates low-level decays and can also soften sustained notes. Already clipped or missing detail cannot be guaranteed recoverable.
+
+Optional separation downloads [HTDemucs ONNX](https://huggingface.co/timcsy/demucs-web-onnx) on demand. Allow ample memory on a desktop browser. The project uses [demucs-web](https://www.npmjs.com/package/demucs-web), ONNX Runtime Web and [FFmpeg.wasm core 0.12.10](https://github.com/ffmpegwasm/ffmpeg.wasm) (GPL-2.0-or-later, unmodified single-threaded build) for local encoding. Use `npm test` to run local checks.
