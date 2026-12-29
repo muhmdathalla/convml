@@ -104,3 +104,13 @@ Proyek ini sudah dilengkapi dengan `Dockerfile` dan konfigurasi port otomatis (`
 ## 👨‍💻 Author
 Dibuat dengan ❤️ oleh **[Muhammad Athalla](https://github.com/muhmdathalla)**.
 Repositori: [muhmdathalla/whats-tok-](https://github.com/muhmdathalla/whats-tok-)
+
+## Universal — frontend workspace
+
+The web interface uses the existing Express/Vercel endpoints. The animated contour field and local clock are presentation-only; extraction, media results, stickers and ML analysis use their original handlers. The layout adapts for desktop, tablet and mobile (including iOS safe-area insets) and respects the OS reduced-motion setting.
+
+The frontend serves its utility CSS and Lucide icon subset locally, so neither Tailwind nor the icon library needs a CDN at runtime. Google Fonts are optional; system fonts are the fallback. Edit `public/workspace.css` for workspace styling and `public/workspace.js` for presentation interactions. To regenerate utility CSS after changing Tailwind classes, run from the project root:
+
+```bash
+npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i styles/utilities.css -o public/utilities.css --minify
+```

@@ -1,188 +1,49 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e6e5e2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Universal" />
   <title>Universal — Media &amp; Audio Extractor</title>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif],
-            mono: ['JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace]
-          },
-          colors: {
-            zinc: {
-              950: '#09090b',
-              900: '#121215',
-              850: '#18181b',
-              800: '#27272a',
-              700: '#3f3f46',
-              600: '#52525b',
-              400: '#a1a1aa',
-              300: '#d4d4d8',
-              100: '#f4f4f5'
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      background-color: #09090b;
-      color: #f4f4f5;
-    }
-
-    /* Prevent auto-zoom on mobile inputs without bloating desktop font size */
-    @media (max-width: 640px) {
-      input, select, textarea {
-        font-size: 16px !important;
-      }
-    }
-
-    @keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-in {
-      animation: fadeSlideIn 0.18s ease-out forwards;
-    }
-
-    /* Subtle hairline border utility */
-    .border-subtle {
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-    .border-subtle-hover:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    /* Minimalist touch scrollbar */
-    ::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #09090b;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #27272a;
-      border-radius: 2px;
-    }
-  </style>
+  <!-- Precompiled utilities and local icons; no runtime CDN required. -->
+  <link rel="stylesheet" href="/utilities.css" />
+  <script src="/icons.js"></script>
+  <link rel="stylesheet" href="/workspace.css" />
+  <script src="/workspace.js" defer></script>
 </head>
-<body class="min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-white selection:text-black">
-
-  <!-- Header / Navigation -->
-  <header class="border-b border-subtle bg-zinc-950/95 sticky top-0 z-50">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="/" class="flex items-center gap-2.5">
-          <div class="w-6 h-6 rounded bg-white text-black flex items-center justify-center font-bold text-xs font-mono tracking-tighter">
-            UN
-          </div>
-          <span class="font-semibold text-sm tracking-tight text-white">Universal</span>
-        </a>
-        <!-- Top Navigation Tabs -->
-        <nav class="flex items-center gap-1 ml-1 sm:ml-3 p-0.5 rounded-lg bg-zinc-900 border border-subtle font-mono text-[11px]">
-          <button type="button" data-nav="extractor" class="nav-tab px-2.5 py-1 rounded-md bg-white text-black font-semibold transition-all cursor-pointer">Extractor</button>
-          <button type="button" data-nav="doksli" class="nav-tab px-2.5 py-1 rounded-md text-zinc-400 hover:text-white transition-all cursor-pointer">Doksli</button>
-          <button type="button" data-nav="ml" class="nav-tab px-2.5 py-1 rounded-md text-zinc-400 hover:text-white transition-all cursor-pointer">ML Analyst</button>
-        </nav>
+<body class="antialiased selection:bg-white selection:text-black">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+  <div class="workspace-shell">
+    <header class="workspace-header">
+      <a href="/" class="brand" aria-label="Universal home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Universal<span class="brand-sub">Media Studio</span></span>
+      </a>
+      <nav class="workspace-nav" aria-label="Workspace navigation">
+        <button type="button" data-nav="extractor" aria-current="page" class="nav-tab bg-white text-black font-semibold"><i data-lucide="arrow-down-to-line" aria-hidden="true"></i><span>Extractor</span></button>
+        <button type="button" data-nav="doksli" class="nav-tab text-zinc-400"><i data-lucide="sticker" aria-hidden="true"></i><span>Doksli</span></button>
+        <button type="button" data-nav="ml" class="nav-tab text-zinc-400"><i data-lucide="scan-line" aria-hidden="true"></i><span>ML Analyst</span></button>
+      </nav>
+      <div class="header-tools">
+        <span class="engine-status" id="engineStatus"><span class="status-dot"></span><span id="engineStatusText">Media engine</span></span>
+        <a class="github-link" href="https://github.com/muhmdathalla/convml" target="_blank" rel="noopener noreferrer" aria-label="View Universal on GitHub"><i data-lucide="git-branch" aria-hidden="true"></i><span>GitHub</span></a>
       </div>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-subtle bg-zinc-900 text-[11px] font-mono text-zinc-400">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span>Engine Online</span>
+    </header>
+    <main id="mainContent" class="workspace-main">
+    <div id="extractorView" class="view extractor-layout">
+      <section class="extractor-hero" aria-labelledby="extractorHeading">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span></span> Media &amp; audio extractor</div>
+          <h1 id="extractorHeading">Your media.<br><span>Ready to save.</span></h1>
+          <p>Extract videos, photos and audio from a link, then choose a download format.</p>
         </div>
-
-        <a
-          href="https://github.com/muhmdathalla/whats-tok-"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-subtle bg-zinc-900 text-xs font-medium text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors"
-        >
-          <i data-lucide="github" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">GitHub</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-2xl mx-auto px-4 sm:px-6 py-10 md:py-16 w-full space-y-8">
-    <div id="extractorView" class="space-y-8">
-
-    <!-- Hero / Headline -->
-    <div class="space-y-3">
-      <h1 class="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white">
-        Universal Media Extractor
-      </h1>
-      <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-xl">
-        Extract videos, full-resolution image albums, and audio tracks directly from source CDN streams. Zero watermarks, zero re-encoding loss.
-      </p>
-
-      <!-- Platform Matrix Tags (Click to spawn dedicated input box) -->
-      <div class="pt-2 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Click a platform to add a dedicated input box</span>
-        </div>
-        <div id="platformTags" class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-zinc-400">
-          <button type="button" data-platform="spotify" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ Spotify</button>
-          <button type="button" data-platform="applemusic" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ Apple Music</button>
-          <button type="button" data-platform="ytmusic" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ YouTube Music</button>
-          <button type="button" data-platform="tiktok" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ TikTok</button>
-          <button type="button" data-platform="instagram" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ Instagram</button>
-          <button type="button" data-platform="igprofile" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-white/25 text-zinc-200 transition-all cursor-pointer active:scale-95">+ IG @Username</button>
-          <button type="button" data-platform="youtube" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ YouTube</button>
-          <button type="button" data-platform="twitter" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ X / Twitter</button>
-          <button type="button" data-platform="pinterest" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ Pinterest</button>
-          <button type="button" data-platform="facebook" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95">+ Facebook</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Custom Platform Input Slots (spawned when clicking tags above) -->
-    <div id="customSlotsWrapper" class="hidden space-y-2.5 animate-in">
-      <div class="flex items-center justify-between px-1">
-        <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Active Platform Inputs</span>
-        <button type="button" id="clearAllSlotsBtn" class="text-[10px] font-mono text-zinc-500 hover:text-white transition-colors">Clear all</button>
-      </div>
-      <div id="customInputSlots" class="space-y-2.5"></div>
-    </div>
-
     <!-- Input Form -->
-    <div class="rounded-xl border border-subtle bg-zinc-900 p-2 sm:p-2.5 shadow-sm space-y-2">
+    <div class="converter-panel rounded-xl border border-subtle bg-zinc-900 p-2 sm:p-2.5 shadow-sm space-y-2">
+      <label class="converter-label" for="urlInput">Media URL</label>
       <form id="downloadForm" class="flex flex-col sm:flex-row items-stretch gap-2">
         <div class="relative flex-1 flex items-center">
           <input
@@ -192,7 +53,7 @@
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="Paste media URL or @ig_username..."
+            placeholder="Paste link or @user"
             class="w-full bg-zinc-950 border border-subtle rounded-lg px-3.5 py-3 text-sm text-zinc-100 placeholder-zinc-500 font-mono focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition-all pr-20"
           />
           <div class="absolute right-1.5 flex items-center gap-1">
@@ -200,7 +61,7 @@
               type="button"
               id="clearBtn"
               class="hidden p-1.5 text-zinc-500 hover:text-zinc-300 rounded text-xs transition-colors"
-              title="Clear input"
+              title="Clear input" aria-label="Clear input"
             >
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
@@ -229,8 +90,29 @@
       </div>
     </div>
 
+
+        <div class="signal-art" aria-hidden="true">
+          <canvas id="signalCanvas"></canvas>
+          <div class="signal-grain"></div>
+        </div>
+        <div class="hero-formats" aria-label="Supported media types">
+          <div><i data-lucide="film" aria-hidden="true"></i><span><strong>Video</strong><small>MP4 &amp; HD streams</small></span></div>
+          <div><i data-lucide="audio-lines" aria-hidden="true"></i><span><strong>Audio</strong><small>MP3, FLAC &amp; WAV</small></span></div>
+          <div><i data-lucide="images" aria-hidden="true"></i><span><strong>Images</strong><small>Original &amp; ZIP</small></span></div>
+        </div>
+      </section>
+      <div class="work-area">
+    <!-- Custom Platform Input Slots (spawned when clicking tags above) -->
+    <div id="customSlotsWrapper" class="hidden space-y-2.5 animate-in">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Active Platform Inputs</span>
+        <button type="button" id="clearAllSlotsBtn" class="text-[10px] font-mono text-zinc-500 hover:text-white transition-colors">Clear all</button>
+      </div>
+      <div id="customInputSlots" class="space-y-2.5"></div>
+    </div>
+
     <!-- Loading State -->
-    <div id="loading" class="hidden rounded-xl border border-subtle bg-zinc-900/50 p-8 text-center space-y-3">
+    <div id="loading" role="status" class="hidden rounded-xl border border-subtle bg-zinc-900/50 p-8 text-center space-y-3">
       <div class="inline-block animate-spin text-zinc-400">
         <i data-lucide="loader" class="w-5 h-5"></i>
       </div>
@@ -238,7 +120,7 @@
     </div>
 
     <!-- Error Banner -->
-    <div id="errorAlert" class="hidden rounded-lg border border-red-900/60 bg-red-950/20 p-4 text-xs font-mono text-red-400 flex items-start gap-2.5">
+    <div id="errorAlert" role="alert" class="hidden rounded-lg border border-red-900/60 bg-red-950/20 p-4 text-xs font-mono text-red-400 flex items-start gap-2.5">
       <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-red-400 mt-0.5"></i>
       <div class="flex-1 space-y-1">
         <p class="font-semibold text-red-300">Extraction Failed</p>
@@ -297,8 +179,45 @@
       </div>
     </div>
 
+      </div><!-- /work-area -->
+      <aside class="utility-column" aria-label="Clock and supported platforms">
+        <section class="clock-card" aria-labelledby="clockHeading">
+          <div class="utility-title"><h2 id="clockHeading">Local time</h2><i data-lucide="clock-3" aria-hidden="true"></i></div>
+          <div class="clock-device">
+            <div class="clock-screen">
+              <div class="clock-screen-top"><span id="clockZone">Local</span><span class="clock-live"><span></span> LIVE</span></div>
+              <div class="clock-display"><time id="localClock">--:--</time><span id="clockSeconds">--</span></div>
+              <div class="clock-screen-bottom"><span id="clockDate">—</span><span id="clockMeridiem"></span></div>
+              <div class="clock-ticks" aria-hidden="true"></div>
+            </div>
+            <div class="clock-controls">
+              <div class="clock-vent" aria-hidden="true"></div>
+              <button type="button" id="clockMode" class="clock-dial" aria-label="Switch to 12-hour clock" title="Switch clock format"><span></span></button>
+              <div class="clock-format"><span>FORMAT</span><strong id="clockFormatLabel">24H</strong></div>
+            </div>
+          </div>
+        </section>
+        <section class="platform-panel" aria-labelledby="platformHeading">
+          <div class="utility-title"><h2 id="platformHeading">Platforms</h2><span class="platform-count">10 supported</span></div>
+          <p>Add a dedicated input for any platform.</p>
+        <div id="platformTags" class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-zinc-400">
+          <button type="button" data-platform="spotify" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="music-2" aria-hidden="true"></i><span>Spotify</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="applemusic" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="music" aria-hidden="true"></i><span>Apple Music</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="ytmusic" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="disc-3" aria-hidden="true"></i><span>YouTube Music</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="tiktok" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="video" aria-hidden="true"></i><span>TikTok</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="instagram" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="camera" aria-hidden="true"></i><span>Instagram</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="igprofile" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-white/25 text-zinc-200 transition-all cursor-pointer active:scale-95"><i data-lucide="user-round" aria-hidden="true"></i><span>IG @Username</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="youtube" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="play-square" aria-hidden="true"></i><span>YouTube</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="twitter" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="at-sign" aria-hidden="true"></i><span>X / Twitter</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="pinterest" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="image" aria-hidden="true"></i><span>Pinterest</span><span class="platform-plus" aria-hidden="true">+</span></button>
+          <button type="button" data-platform="facebook" class="platform-tag px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 hover:text-white border border-subtle transition-all cursor-pointer active:scale-95"><i data-lucide="users" aria-hidden="true"></i><span>Facebook</span><span class="platform-plus" aria-hidden="true">+</span></button>
+        </div>
+        </section>
+      </aside>
+
+
     <!-- Architecture / Dual Mode Documentation Section -->
-    <section class="border-t border-subtle pt-8 space-y-4">
+    <section class="architecture-section border-t border-subtle space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-400">Dual Platform Architecture</h3>
         <span class="text-[11px] font-mono text-zinc-400">Self-Hostable</span>
@@ -329,8 +248,8 @@
     </div>
 
     <!-- DOKSLI TAB: Meme Stickers + Facebook Importer + Canvas Sticker Editor -->
-    <section id="doksliView" class="hidden space-y-6 animate-in">
-      <div class="space-y-2">
+    <section id="doksliView" class="hidden view tool-view doksli-layout">
+      <div class="tool-heading space-y-2">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider">Doksli Studio</span>
           <span class="text-[11px] font-mono text-zinc-400">512×512 WA Sticker Ready</span>
@@ -342,15 +261,15 @@
       </div>
 
       <!-- Import from Facebook / Image URL or Local Upload -->
-      <div class="rounded-xl border border-subtle bg-zinc-900 p-3 space-y-2.5">
+      <div class="tool-card import-card rounded-xl border border-subtle bg-zinc-900 p-3 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Import from Facebook Link / Image URL or Upload</span>
         </div>
         <form id="doksliImportForm" class="flex flex-col sm:flex-row gap-2">
           <input
-            id="doksliImportInput"
+            id="doksliImportInput" aria-label="Facebook post or image URL"
             type="text"
-            placeholder="Paste public Facebook photo/post URL or direct image URL..."
+            placeholder="Facebook or image URL"
             class="flex-1 bg-zinc-950 border border-subtle rounded-lg px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 font-mono focus:outline-none focus:border-zinc-500"
           />
           <div class="flex gap-2">
@@ -368,7 +287,7 @@
       </div>
 
       <!-- Sticker Canvas Editor -->
-      <div id="stickerEditorCard" class="rounded-xl border border-subtle bg-zinc-900 p-4 sm:p-5 space-y-4">
+      <div id="stickerEditorCard" class="tool-card rounded-xl border border-subtle bg-zinc-900 p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between border-b border-subtle pb-3">
           <div class="flex items-center gap-2">
             <i data-lucide="wand-2" class="w-4 h-4 text-white"></i>
@@ -380,7 +299,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
           <!-- Canvas Preview -->
           <div class="flex flex-col items-center space-y-3">
-            <div class="w-full max-w-[260px] aspect-square rounded-xl border border-subtle bg-[repeating-conic-gradient(#18181b_0%_25%,#121215_0%_50%)] bg-[length:16px_16px] flex items-center justify-center overflow-hidden p-2">
+            <div class="w-full max-w-[260px] aspect-square rounded-xl border border-subtle bg-[repeating-conic-gradient(#e2e1dd_0%_25%,#f5f4f2_0%_50%)] bg-[length:16px_16px] flex items-center justify-center overflow-hidden p-2">
               <canvas id="stickerCanvas" width="512" height="512" class="w-full h-full object-contain"></canvas>
             </div>
             <div class="flex w-full max-w-[260px] gap-2">
@@ -398,11 +317,11 @@
           <!-- Editor Controls -->
           <div class="space-y-3 font-mono text-xs">
             <div class="space-y-1">
-              <label class="text-[10px] text-zinc-400 uppercase">Top Text</label>
+              <label for="edTopText" class="text-[10px] text-zinc-400 uppercase">Top Text</label>
               <input id="edTopText" type="text" placeholder="e.g. YO NDAK TAU" class="w-full bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500" />
             </div>
             <div class="space-y-1">
-              <label class="text-[10px] text-zinc-400 uppercase">Bottom Text</label>
+              <label for="edBottomText" class="text-[10px] text-zinc-400 uppercase">Bottom Text</label>
               <input id="edBottomText" type="text" placeholder="e.g. KOK TANYA SAYA" class="w-full bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500" />
             </div>
             <div class="space-y-1">
@@ -418,11 +337,11 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div class="space-y-1">
-                <label class="text-[10px] text-zinc-400 uppercase">Text Size (<span id="edSizeVal">46</span>px)</label>
+                <label for="edTextSize" class="text-[10px] text-zinc-400 uppercase">Text Size (<span id="edSizeVal">46</span>px)</label>
                 <input id="edTextSize" type="range" min="22" max="80" value="46" class="w-full accent-white" />
               </div>
               <div class="space-y-1">
-                <label class="text-[10px] text-zinc-400 uppercase">Text Color</label>
+                <label for="edTextColor" class="text-[10px] text-zinc-400 uppercase">Text Color</label>
                 <select id="edTextColor" class="w-full bg-zinc-950 border border-subtle rounded-lg px-2.5 py-2 text-xs text-white">
                   <option value="#ffffff">White</option>
                   <option value="#facc15">Yellow</option>
@@ -432,7 +351,7 @@
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div class="space-y-1">
-                <label class="text-[10px] text-zinc-400 uppercase">Shape</label>
+                <label for="edShape" class="text-[10px] text-zinc-400 uppercase">Shape</label>
                 <select id="edShape" class="w-full bg-zinc-950 border border-subtle rounded-lg px-2 py-2 text-[11px] text-white">
                   <option value="square">Square</option>
                   <option value="rounded">Rounded</option>
@@ -440,7 +359,7 @@
                 </select>
               </div>
               <div class="space-y-1">
-                <label class="text-[10px] text-zinc-400 uppercase">Border</label>
+                <label for="edBorder" class="text-[10px] text-zinc-400 uppercase">Border</label>
                 <select id="edBorder" class="w-full bg-zinc-950 border border-subtle rounded-lg px-2 py-2 text-[11px] text-white">
                   <option value="none">None</option>
                   <option value="white">White</option>
@@ -448,7 +367,7 @@
                 </select>
               </div>
               <div class="space-y-1">
-                <label class="text-[10px] text-zinc-400 uppercase">Filter</label>
+                <label for="edFilter" class="text-[10px] text-zinc-400 uppercase">Filter</label>
                 <select id="edFilter" class="w-full bg-zinc-950 border border-subtle rounded-lg px-2 py-2 text-[11px] text-white">
                   <option value="none">Normal</option>
                   <option value="deepfry">Deepfry</option>
@@ -461,7 +380,7 @@
       </div>
 
       <!-- Doksli Gallery -->
-      <div class="space-y-3">
+      <div class="tool-card gallery-card space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div id="doksliFilterChips" class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
             <button type="button" data-dcat="all" class="doksli-cat px-2.5 py-1 rounded border border-white bg-white text-black font-semibold">All</button>
@@ -471,7 +390,7 @@
             <button type="button" data-dcat="meme" class="doksli-cat px-2.5 py-1 rounded border border-subtle bg-zinc-900 text-zinc-400 hover:text-white">Meme Templates</button>
             <button type="button" data-dcat="custom" class="doksli-cat px-2.5 py-1 rounded border border-subtle bg-zinc-900 text-zinc-400 hover:text-white">Imported</button>
           </div>
-          <input id="doksliSearch" type="text" placeholder="Search stickers..." class="bg-zinc-950 border border-subtle rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 sm:w-44" />
+          <input id="doksliSearch" aria-label="Search stickers" type="text" placeholder="Search stickers..." class="bg-zinc-950 border border-subtle rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 sm:w-44" />
         </div>
 
         <div id="doksliGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -481,8 +400,8 @@
     </section>
 
     <!-- ML ANALYST TAB: Screenshot Vision + M1-M6 Pro Draft & Counter Analyzer -->
-    <section id="mlAnalystView" class="hidden space-y-6 animate-in">
-      <div class="space-y-2">
+    <section id="mlAnalystView" class="hidden view tool-view analyst-layout">
+      <div class="tool-heading space-y-2">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider">MLBB Pro Analyst</span>
           <span class="text-[11px] font-mono text-zinc-400">M1–M6 Championship Playbook</span>
@@ -494,7 +413,7 @@
       </div>
 
       <!-- 1. Screenshot Upload Analyzer -->
-      <div class="rounded-xl border border-subtle bg-zinc-900 p-4 space-y-3">
+      <div class="tool-card vision-card rounded-xl border border-subtle bg-zinc-900 p-4 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Upload Draft / Match Screenshot</span>
           <span id="mlVisionBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-950 border border-subtle text-zinc-400">Checking Vision AI...</span>
@@ -505,10 +424,10 @@
             <span id="mlFileLabel" class="text-xs font-mono text-zinc-300">Tap to upload MLBB screenshot (Draft / Scoreboard)</span>
             <input id="mlScreenshotInput" type="file" accept="image/*" class="hidden" />
           </label>
-          <img id="mlScreenshotPreview" class="hidden w-full sm:w-40 h-28 object-cover rounded-lg border border-subtle bg-black" />
+          <img id="mlScreenshotPreview" alt="Uploaded match screenshot" class="hidden w-full sm:w-40 h-28 object-cover rounded-lg border border-subtle bg-black" />
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="mlNotesInput" type="text" placeholder="Optional note (e.g. saya main Roam / Gold Lane, cara counter ini gimana?)" class="flex-1 bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+          <input id="mlNotesInput" aria-label="Optional analysis note" type="text" placeholder="Optional note or lane" class="flex-1 bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
           <button id="mlAnalyzeScreenshotBtn" type="button" disabled class="px-4 py-2.5 bg-white hover:bg-zinc-200 disabled:opacity-40 text-black font-semibold rounded-lg text-xs font-mono flex items-center justify-center gap-1.5 shrink-0 transition-colors">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span>Analyze Screenshot</span>
@@ -517,13 +436,13 @@
       </div>
 
       <!-- 2. Interactive Enemy Draft Counter Picker (Always works offline/no key) -->
-      <div class="rounded-xl border border-subtle bg-zinc-900 p-4 space-y-4">
+      <div class="tool-card draft-card rounded-xl border border-subtle bg-zinc-900 p-4 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-subtle pb-3">
           <div>
             <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-white">Enemy Draft Counter Picker</h2>
             <p class="text-[11px] font-mono text-zinc-400">Select 1–5 enemy heroes (<span id="mlSelectedCount">0</span>/5 selected)</p>
           </div>
-          <select id="mlTargetRole" class="bg-zinc-950 border border-subtle rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200">
+          <select id="mlTargetRole" aria-label="Your role" class="bg-zinc-950 border border-subtle rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200">
             <option value="all">Recommend: All Lanes</option>
             <option value="Jungle">My Role: Jungle</option>
             <option value="Roam">My Role: Roam</option>
@@ -538,7 +457,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="mlHeroSearch" type="text" placeholder="Filter hero (e.g. Fanny, Estes, Hayabusa, Zhuxin)..." class="flex-1 bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+          <input id="mlHeroSearch" aria-label="Filter enemy heroes" type="text" placeholder="Search by hero or role" class="flex-1 bg-zinc-950 border border-subtle rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
           <button id="mlClearHeroesBtn" type="button" class="px-3 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg text-xs font-mono border border-subtle">Reset</button>
         </div>
 
@@ -553,12 +472,12 @@
       </div>
 
       <!-- 3. Analysis Output -->
-      <div id="mlResultCard" class="hidden rounded-xl border border-white/20 bg-zinc-900 p-5 space-y-4 animate-in">
+      <div id="mlResultCard" class="hidden tool-card rounded-xl border border-white/20 bg-zinc-900 p-5 space-y-4 animate-in">
         <!-- Populated dynamically -->
       </div>
 
       <!-- 4. M1-M6 World Championship Playbook -->
-      <div class="space-y-3 border-t border-subtle pt-5">
+      <div class="tool-card playbook-card space-y-3 border-t border-subtle pt-5">
         <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-400">M1–M6 World Championship Draft Lessons</h3>
         <div id="mlPlaybookGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <!-- Populated dynamically -->
@@ -568,18 +487,14 @@
 
   </main>
 
-  <!-- Minimalist Footer -->
-  <footer class="border-t border-subtle py-6 text-zinc-400 text-xs font-mono mt-auto">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p>Universal Media Engine — Open Source.</p>
-      <div class="flex items-center gap-4">
-        <a href="https://github.com/muhmdathalla/whats-tok-" target="_blank" class="hover:text-zinc-200 transition-colors">Source Code</a>
-      </div>
-    </div>
-  </footer>
+    <footer class="workspace-footer">
+      <span>Universal Media Engine · Open source</span>
+      <a href="https://github.com/muhmdathalla/convml" target="_blank" rel="noopener noreferrer">Source code <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </footer>
+  </div><!-- /workspace-shell -->
 
   <!-- Subtle Toast Notification -->
-  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-lg border border-white/20 bg-zinc-900/95 text-xs font-mono text-white shadow-xl animate-in"></div>
+  <div id="toastBanner" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-lg border border-white/20 bg-zinc-900/95 text-xs font-mono text-white shadow-xl animate-in"></div>
 
   <script>
     lucide.createIcons();
@@ -737,6 +652,7 @@
       } catch (err) {
         errorMessage.textContent = err.message;
         errorAlert.classList.remove('hidden');
+        if (errorAlert.getClientRects().length) errorAlert.scrollIntoView({ block: 'nearest' });
       } finally {
         loading.classList.add('hidden');
         if (triggerBtn) triggerBtn.disabled = false;
@@ -1236,7 +1152,7 @@
       }
 
       resultCard.classList.remove('hidden');
-      resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      resultCard.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 
       // Populate Resolutions & Formats Selector
       window.lastExtractedTitle = data.title || 'media';
@@ -1277,6 +1193,7 @@
           t.classList.toggle('text-black', active);
           t.classList.toggle('font-semibold', active);
           t.classList.toggle('text-zinc-400', !active);
+          if (active) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
         extractorView.classList.toggle('hidden', target !== 'extractor');
         doksliView.classList.toggle('hidden', target !== 'doksli');
@@ -1389,7 +1306,7 @@
         editorSourceLabel.textContent = title;
         drawStickerCanvas();
         if (scroll) {
-          document.getElementById('stickerEditorCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('stickerEditorCard').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
           showToast(`Loaded "${title}" into editor`);
         }
       };
@@ -1579,7 +1496,7 @@
           badge.textContent = 'Vision AI: Active';
           badge.classList.add('text-emerald-400', 'border-emerald-900/50');
         } else {
-          badge.textContent = 'Draft Engine Ready (Set GEMINI_API_KEY for Vision)';
+          badge.textContent = 'Draft ready · Vision unavailable';
         }
 
         mlHeroes = data.heroes || [];
@@ -1684,7 +1601,7 @@
             <p class="text-zinc-400">Tip: Select the enemy heroes you see in your screenshot using the <strong>Enemy Draft Counter Picker</strong> right above for instant counter picks &amp; itemization!</p>
           </div>
         `;
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         return;
       }
 
@@ -1699,7 +1616,7 @@
             <div class="text-xs sm:text-sm text-zinc-200 leading-relaxed font-sans">${escaped}</div>
           </div>
         `;
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         return;
       }
 
@@ -1774,7 +1691,7 @@
           </div>
         </div>
       `;
-      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
 
     document.getElementById('mlAnalyzeScreenshotBtn')?.addEventListener('click', async () => {
