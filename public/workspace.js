@@ -204,3 +204,23 @@
     });
   });
 })();
+
+// Keep one live instance of each widget across orientation changes.
+(() => {
+  const compact = matchMedia('(max-width: 700px)');
+  const extras = document.querySelector('#extras');
+  const widgets = ['.clock-card','.quote','.market','.architecture-section'].map(selector => {
+    const node = document.querySelector(selector);
+    const anchor = document.createComment(selector);
+    node.before(anchor);
+    return {node,anchor};
+  });
+  function arrange() {
+    for (const {node,anchor} of widgets) {
+      if (compact.matches) extras.append(node);
+      else anchor.after(node);
+    }
+  }
+  compact.addEventListener('change',arrange);
+  arrange();
+})();

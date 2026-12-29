@@ -29,7 +29,7 @@
         <button type="button" data-nav="ml" class="nav-tab text-zinc-400"><i data-lucide="scan-line" aria-hidden="true"></i><span>ML Analyst</span></button>
       </nav>
       <div class="header-tools">
-        <select id="theme" aria-label="Color theme"><option value="auto">Auto</option><option value="morning">Morning</option><option value="light">Light</option><option value="sunset">Sunset</option><option value="dim">Dim</option><option value="dark">Dark</option></select>
+        <div class="theme-control"><select id="theme" aria-label="Color theme"><option value="auto">Auto</option><option value="morning">Morning</option><option value="light">Light</option><option value="sunset">Sunset</option><option value="dim">Dim</option><option value="dark">Dark</option></select></div>
         <span class="engine-status" id="engineStatus"><span class="status-dot"></span><span id="engineStatusText">Media engine</span></span>
         <a class="github-link" href="https://github.com/muhmdathalla/convml" target="_blank" rel="noopener noreferrer" aria-label="View Universal on GitHub"><i data-lucide="git-branch" aria-hidden="true"></i><span>GitHub</span></a>
       </div>
@@ -44,7 +44,8 @@
         </div>
     <!-- Input Form -->
     <div class="converter-panel rounded-xl border border-subtle bg-zinc-900 p-2 sm:p-2.5 shadow-sm space-y-2">
-      <label class="converter-label" for="urlInput">Media URL</label>
+      <div class="input-heading"><label class="converter-label" for="urlInput">Media URL</label><span class="mobile-label">Media URL</span>
+        <select id="mobilePlatform" aria-label="Platform"><option value="">Auto detect</option></select></div>
       <form id="downloadForm" class="flex flex-col sm:flex-row items-stretch gap-2">
         <div class="relative flex-1 flex items-center">
           <input
@@ -68,7 +69,7 @@
             </button>
             <button
               type="button"
-              id="pasteBtn"
+              id="pasteBtn" aria-label="Paste"
               class="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-300 hover:text-white rounded text-[11px] font-mono border border-subtle flex items-center gap-1 transition-all"
             >
               <i data-lucide="clipboard" class="w-3 h-3"></i>
@@ -174,6 +175,7 @@
     </div>
 
       </div><!-- /work-area -->
+      <details id="extras"><summary>Clock, exchange rate &amp; info</summary></details>
       <aside class="utility-column" aria-label="Clock and supported platforms">
         <section class="clock-card" aria-labelledby="clockHeading">
           <div class="utility-title"><h2 id="clockHeading">Local time</h2><i data-lucide="clock-3" aria-hidden="true"></i></div>
@@ -488,6 +490,7 @@
     </footer>
   </div><!-- /workspace-shell -->
 
+  <iframe name="mediaDownload" title="Media download" hidden></iframe>
   <!-- Subtle Toast Notification -->
   <div id="toastBanner" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-lg border border-white/20 bg-zinc-900/95 text-xs font-mono text-white shadow-xl animate-in"></div>
 
@@ -539,6 +542,21 @@
       });
     });
 
+    // Keep media links same-origin. A named frame catches browsers that ignore download.
+    window.addEventListener("message", event => {
+      if (event.origin === location.origin && event.source === window.frames.mediaDownload && event.data === "media-download-failed") {
+        showToast("Download failed. Try extracting the link again.");
+      }
+    });
+    function prepareDownloads(root) {
+      for (const link of root.querySelectorAll('a[href]')) {
+        const url = new URL(link.href);
+        if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) continue;
+        if (url.pathname !== '/api/proxy') link.download = url.searchParams.get('filename') || 'media';
+        link.target = 'mediaDownload';
+      }
+    }
+
     function renderFormatsList() {
       if (!currentFormats || currentFormats.length === 0) {
         formatsSection.classList.add('hidden');
@@ -584,6 +602,7 @@
             <span>Download</span>
           </a>
         `;
+        prepareDownloads(row);
         formatsList.appendChild(row);
       });
 
@@ -661,9 +680,13 @@
     });
 
     const platformButtons = [...document.querySelectorAll('.platform-tag')];
+    const mobilePlatform = document.getElementById('mobilePlatform');
+    for (const btn of platformButtons) mobilePlatform.add(new Option(btn.querySelector('span').textContent,btn.dataset.platform));
+    mobilePlatform.onchange = () => chooseMode(mobilePlatform.value);
     let mode = '';
     function chooseMode(key) {
       mode = key;
+      mobilePlatform.value = key;
       const label = platformButtons.find(b => b.dataset.platform === key)?.querySelector('span').textContent;
       document.querySelector('.converter-label').textContent = label || 'Media URL';
       urlInput.placeholder = !key ? 'Paste link or @user' : key === 'igprofile' ? '@username' : 'Paste ' + label + ' link';
@@ -1059,6 +1082,7 @@
         `;
       }
 
+      prepareDownloads(resultCard);
       resultCard.classList.remove('hidden');
       resultCard.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 

@@ -499,6 +499,10 @@ app.get('/api/proxy', async (req, res) => {
       }
     }
 
+    if (inline !== '1') {
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    }
     req.on('close', () => {
       response.data?.destroy?.();
     });
@@ -507,7 +511,8 @@ app.get('/api/proxy', async (req, res) => {
   } catch (err) {
     console.warn('[Proxy Fallback]:', err.message);
     if (!res.headersSent) {
-      res.redirect(url);
+      if (inline === "1") return res.redirect(url);
+      res.status(502).type("text/html").send('<!doctype html><script>parent.postMessage("media-download-failed",location.origin)</script>');
     }
   }
 });
