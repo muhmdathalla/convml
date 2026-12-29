@@ -33,7 +33,17 @@ onmessage = async ({ data: { action, channels, settings } }) => {
       const bytes = wav(channels);
       postMessage({ bytes }, [bytes]);
     } else {
-      if (action === 'render') master(channels, settings, notify);
+      if (action === 'render') {
+        if (settings.parts) {
+          const { arrange } = await import('./arrange.js');
+          const backing = arrange(settings.parts, settings.style, notify);
+          for (let c = 0; c < 2; c++)
+            for (let i = 0; i < channels[c].length; i++)
+              channels[c][i] += (backing[c][i] * settings.harmony) / 75;
+          settings.harmony = 0;
+        }
+        master(channels, settings, notify);
+      }
       postMessage(
         { channels, stats: analyze(channels) },
         channels.map((x) => x.buffer),

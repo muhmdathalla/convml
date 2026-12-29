@@ -163,9 +163,9 @@ function room(x, wet, side) {
         p = i % line.length;
       state[k] += 0.63 * (line[p] - state[k]);
       total += state[k];
-      line[p] = x[i] + state[k] * (0.56 + 0.23 * wet);
+      line[p] = x[i] + state[k] * (0.63 + 0.26 * wet);
     }
-    x[i] += wet * total * 0.23;
+    x[i] = x[i] * (1 - 0.68 * wet) + Math.pow(wet, 0.8) * total * 0.43;
   }
 }
 export function master(channels, settings, report = () => {}) {
@@ -182,6 +182,7 @@ export function master(channels, settings, report = () => {}) {
   for (const x of channels) {
     filter(x, 28, 0.707, 0, true);
     filter(x, 100, 0.75, bass * amount);
+    filter(x, 60, 0.72, bass * 0.45 * amount);
     filter(x, 320, 0.9, -clarity * 0.35 * amount);
     filter(x, 3000, 0.8, clarity * amount);
     filter(x, 11000, 0.65, air * amount);

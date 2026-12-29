@@ -585,7 +585,8 @@
           <button id="stopWork" hidden>Cancel processing</button>
           <div id="analysis" class="studioLine" hidden></div>
           <div class="studioCard">
-            <h2>Sound palette</h2>
+            <div class="studioLine"><h2>Sound palette</h2><select id="studioMode" aria-label="Production mode"><option value="mix">Remaster</option><option value="remake">Remake</option></select></div>
+            <p id="modeHelp">Move a slider to preview. Render the full track for export.</p>
             <div id="presets"></div>
             <p id="paletteNote"></p>
           </div>
@@ -600,7 +601,7 @@
           <div class="studioLine"><h2>Master controls</h2><button id="resetMaster">Reset</button></div>
           <button id="autoMaster" disabled>Auto · adapt to recording</button>
           <div id="knobs"></div>
-          <button id="renderTrack" disabled>Render master →</button>
+          <button id="renderTrack" disabled>Render full track →</button>
           <div class="studioLine">
             <select id="audioFormat" aria-label="Export format"><option value="wav">WAV · 24 bit</option><option value="flac">FLAC · lossless</option><option value="mp3">MP3 · 320 kbps</option></select>
             <button id="exportTrack" disabled>Export</button>

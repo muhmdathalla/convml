@@ -38,3 +38,27 @@ test('24-bit stereo WAV header and payload', () => {
   assert.equal(view.getUint16(34, true), 24);
   assert.equal(view.getUint32(40, true), rate * 6);
 });
+
+import { arrange } from '../public/arrange.js';
+test('Remake resynthesizes only the source backing and produces distinct versions', () => {
+  const other = signal()[0];
+  const parts = { other, bass: new Float32Array(rate), drums: new Float32Array(rate) };
+  const orchestra = arrange(parts, 'Orchestra');
+  const pop = arrange(parts, 'Modern pop');
+  assert.equal(orchestra[0].length, other.length);
+  assert.notDeepEqual(orchestra, pop);
+  assert.notDeepEqual(orchestra[0], other);
+  assert.ok(analyze(orchestra).rms > -45);
+});
+test('Room setting creates an audible decay after an isolated transient', () => {
+  const pulse = () =>
+    [0, 1].map(() => {
+      const x = new Float32Array(rate);
+      x[0] = 0.8;
+      return x;
+    });
+  const render = (roomMix) =>
+    master(pulse(), { ...settings, intensity: 100, harmony: 0, noise: 0, roomMix })[0];
+  const energy = (x) => x.slice(1000).reduce((sum, a) => sum + a * a, 0);
+  assert.ok(energy(render(95)) > energy(render(0)) + 0.01);
+});
