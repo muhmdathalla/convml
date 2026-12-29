@@ -308,3 +308,52 @@ input::placeholder { color: #777670 !important; opacity: 1; }
   #editorSourceLabel { max-width: 42%; }
   #stickerEditorCard > div:first-child { gap: 8px; }
 }
+
+/* Time-based palettes */
+:root { --panel:#fbfaf8; --field:#f0efed; --secondary:#74746f; }
+:root[data-theme=morning] { --page:#deded0; --surface:#f8f5e9; --panel:#fffdf7; --field:#f2efdf; --secondary:#80744f; --line:#dfdac7; }
+:root[data-theme=sunset] { --page:#dab3a6; --surface:#fae4d8; --panel:#fff5ee; --field:#f4ddd1; --secondary:#955848; --line:#e4c4b7; --ink:#39221f; --muted:#744f47; }
+:root[data-theme=dim] { --page:#292837; --surface:#393849; --panel:#454457; --field:#353445; --secondary:#c9bdde; --line:#626175; --ink:#fff8f2; --muted:#dfdbe7; color-scheme:dark; }
+:root[data-theme=dark] { --page:#101012; --surface:#1b1b20; --panel:#26262c; --field:#19191e; --secondary:#aaaab7; --line:#414149; --ink:#fafafa; --muted:#c1c1cb; color-scheme:dark; }
+body {background:var(--page)}
+.workspace-shell,.extractor-hero,.clock-card {background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.workspace-nav,.github-link,.platform-panel,.platform-panel:after,.converter-panel,.architecture-section .grid > div,.tool-card,#resultCard,#loading,#theme,#zone {
+ background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink);box-shadow:var(--shadow)
+}
+.hero-copy h1 span {color:var(--secondary)}
+.hero-copy p,.hero-kicker,.utility-title svg,.hero-formats svg,.nav-tab:not([aria-current]),.platform-plus {color:var(--muted)}
+#theme,#zone,#autoMode {border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12px;min-width:0}
+#zone {width:100%;margin-top:12px;font-size:14px}
+#theme {max-width:130px}
+#autoMode {min-height:38px}
+.platform-tag,#autoMode,.nav-tab:not([aria-current]):hover,#urlInput,#pasteBtn,.tool-card select,.tool-card input:not([type=range]):not([type=file]) {background:var(--field);color:var(--ink);border-color:var(--line)}
+.platform-tag:hover,#autoMode:hover {border-color:var(--secondary)}
+.platform-tag[aria-pressed=true],#autoMode[aria-pressed=true] {background:var(--ink);color:var(--panel)}
+.platform-plus {visibility:hidden}
+.platform-tag[aria-pressed=true] .platform-plus {visibility:visible;color:inherit}
+.quote {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:17px;max-width:700px;position:relative;z-index:1}
+.quote strong,.quote small {display:block;font-variant-numeric:tabular-nums}
+.quote strong {font-size:16px;letter-spacing:-.03em}
+.quote small {font-size:11px;color:var(--muted)}
+#refresh {border-radius:50%;width:44px;height:44px;background:var(--panel);font-size:21px;flex:none}
+#refresh:disabled {opacity:.5}
+.signal-art {mask-image:linear-gradient(transparent,#000 25%,#000 65%,transparent)}
+:root:is([data-theme=morning],[data-theme=sunset]) .signal-art {mix-blend-mode:multiply}
+:root:is([data-theme=dim],[data-theme=dark]) .signal-art {filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+:root:is([data-theme=dim],[data-theme=dark]) {
+  --accent:#ff87a8;
+  & .workspace-main :is([class*="bg-zinc-"],#mediaPreview):not(.bg-white):not(.platform-tag) {background-color:var(--field)!important}
+  & :is([class*="text-zinc-"],.tool-card label, input,select):not(.bg-white) {color:var(--muted)!important}
+  & .workspace-shell .bg-white, & #mediaPreview .bg-white {background:#faf9f7!important;color:#171719!important}
+  & input::placeholder {color:#afafbc!important}
+  & .text-emerald-400 {color:#80e0ae!important}
+  & .text-amber-300 {color:#ffcf91!important}
+  & .text-red-400 {color:#ff9aa9!important}
+  & #errorAlert {background:#481e2a!important}
+  & #errorAlert .text-red-300 {color:#ffc3ce!important}
+  & .github-link:hover {color:var(--ink)}
+}
+@media(max-width:900px){#theme,#zone {font-size:16px;min-height:44px} #theme {max-width:116px} .header-tools {gap:5px}}
+@media(max-width:365px){.brand-sub,.nav-tab svg {display:none}#theme{max-width:90px}.brand{font-size:16px}.workspace-header{gap:7px}}
+#platformTags .platform-tag[aria-pressed=true] {background:var(--ink)!important;color:var(--panel)!important}
+#platformTags .platform-tag:not([aria-pressed=true]):hover {background:var(--field);color:var(--ink)}

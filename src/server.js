@@ -1,3 +1,4 @@
+import { usdIdr } from './lib/rate.js';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -22,6 +23,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
+app.get('/api/usd-idr', usdIdr);
 app.use(express.json({ limit: '12mb' }));
 app.use(express.urlencoded({ extended: true, limit: '12mb' }));
 
